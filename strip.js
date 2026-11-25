@@ -38,6 +38,8 @@
   }
   // The site the visitor came from (host name only), when it is another site.
   var REF = ""; try { var ru = new URL(document.referrer); if (ru.hostname !== location.hostname) REF = ru.hostname; } catch (e) {}
+  // AI answer engines often send no referrer but tag the link (e.g. ?utm_source=chatgpt.com): use that when it names a site.
+  if (!REF) try { var us = new URLSearchParams(location.search).get("utm_source") || ""; if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(us)) REF = us.toLowerCase(); } catch (e) {}
   function track(type, stop, to) {
     if (!TRACK || OPTOUT || !RID) return;
     try {

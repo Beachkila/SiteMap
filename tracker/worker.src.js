@@ -8,14 +8,30 @@ const SESSION_GAP = 30 * 60 * 1000;
 const SHEET_TTL = 10 * 60 * 1000;
 const TYPES = new Set(["view", "station", "click"]);
 const SRCS = new Set(["strip", "map", "beacon"]); // beacon: a page counted without the strip (IDLA)
-const BOT = /bot|crawl|spider|headless|lighthouse|preview|facebookexternalhit|slurp|python|curl\/|wget|puppeteer|playwright|selenium|phantomjs|go-http-client|node-fetch|axios|okhttp|scrapy|gptbot|chatgpt|perplexity|ccbot|bytespider|pagespeed|gtmetrix|pingdom|whatsapp|semrush|ahrefs/i;
-// Bot types for the Sources tab, checked in this order. Counts only, by hour; nothing else about the visit is kept.
+const BOT = /bot|crawl|spider|claude-user|claude-web|anthropic-ai|perplexity-user|meta-externalfetcher|mistralai-user|google-extended|googleother|novaact|headless|lighthouse|preview|facebookexternalhit|slurp|python|curl\/|wget|puppeteer|playwright|selenium|phantomjs|go-http-client|node-fetch|axios|okhttp|scrapy|gptbot|chatgpt|perplexity|ccbot|bytespider|pagespeed|gtmetrix|pingdom|whatsapp|semrush|ahrefs/i;
+// Bot types for the Sources tab, checked in this order (AI crawlers first).
 const BOT_KINDS = [
+  ["ai", /gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic-ai|perplexitybot|perplexity-user|perplexity|ccbot|bytespider|amazonbot|meta-externalagent|meta-externalfetcher|cohere-ai|diffbot|youbot|ai2bot|timpibot|imagesiftbot|applebot-extended|googleother|google-extended|mistralai-user|duckassistbot|novaact|deepseekbot|grokbot|xai-|kangaroo bot|omgili|webzio-extended|petalbot/i],
   ["search", /googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandexbot|yandex|applebot|petalbot|sogou|seznambot|qwantify|mojeek/i],
-  ["seo_ai", /ahrefsbot|ahrefs|semrushbot|semrush|mj12bot|dotbot|rogerbot|screaming frog|serpstatbot|dataforseobot|blexbot|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexitybot|perplexity|ccbot|bytespider|amazonbot|meta-externalagent|cohere-ai|diffbot|youbot|ai2bot|timpibot|imagesiftbot/i],
+  ["seo", /ahrefsbot|ahrefs|semrushbot|semrush|mj12bot|dotbot|rogerbot|screaming frog|serpstatbot|dataforseobot|blexbot|barkrowler|seekportbot|megaindex|linkdexbot/i],
   ["preview", /facebookexternalhit|facebookcatalog|twitterbot|slackbot|slack-imgproxy|discordbot|whatsapp|telegrambot|linkedinbot|pinterestbot|pinterest|skypeuripreview|iframely|embedly|redditbot|vkshare|tumblr|mastodon|bluesky|preview/i],
   ["tool", /headlesschrome|headless|chrome-lighthouse|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|python-requests|python|curl\/|wget|puppeteer|playwright|selenium|phantomjs|go-http-client|node-fetch|axios|okhttp|java\/|scrapy|postman/i]
 ];
+// Who runs a bot: matched from its user agent first, then from the network it came from.
+const OPERATORS = [
+  [/gptbot|chatgpt|oai-searchbot|openai/i, "OpenAI"], [/claude|anthropic/i, "Anthropic"], [/perplexity/i, "Perplexity"],
+  [/googlebot|google|adsbot|mediapartners|feedfetcher/i, "Google"], [/bingbot|bingpreview|msnbot|microsoft|adidxbot/i, "Microsoft"],
+  [/meta-external|facebook|facebot|instagram|whatsapp/i, "Meta"], [/amazonbot|amazon|aws/i, "Amazon"], [/applebot|apple/i, "Apple"],
+  [/bytespider|bytedance|tiktok/i, "ByteDance"], [/ccbot|commoncrawl/i, "Common Crawl"], [/cohere/i, "Cohere"], [/duckduck/i, "DuckDuckGo"],
+  [/yandex/i, "Yandex"], [/baidu/i, "Baidu"], [/petalbot|huawei/i, "Huawei"], [/ahrefs/i, "Ahrefs"], [/semrush/i, "Semrush"], [/mj12/i, "Majestic"],
+  [/twitterbot|x corp/i, "X"], [/linkedin/i, "LinkedIn"], [/discord/i, "Discord"], [/slack/i, "Slack"], [/telegram/i, "Telegram"], [/pinterest/i, "Pinterest"],
+  [/mistral/i, "Mistral"], [/deepseek/i, "DeepSeek"], [/xai-|grok/i, "xAI"], [/diffbot/i, "Diffbot"], [/youbot/i, "You.com"],
+  [/digitalocean/i, "DigitalOcean (hosting)"], [/hetzner/i, "Hetzner (hosting)"], [/ovh/i, "OVH (hosting)"], [/linode|akamai/i, "Akamai (hosting)"], [/alibaba|aliyun/i, "Alibaba"], [/tencent/i, "Tencent"]
+];
+const operatorOf = (ua, org) => { for (const [re, n] of OPERATORS) if (re.test(ua)) return n; for (const [re, n] of OPERATORS) if (org && re.test(org)) return n; return org ? org.replace(/,?\s+(inc|llc|ltd|limited|corporation|corp|gmbh|s\.a\.|b\.v\.)\.?$/i, "").slice(0, 40) : "Unknown"; };
+// Sites that are AI answer engines: people arriving from them are counted as "AI answers".
+const AI_REF = /(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|bard\.google\.com|copilot\.microsoft\.com|copilot\.cloud\.microsoft|meta\.ai|grok\.com|x\.ai|poe\.com|you\.com|phind\.com|chat\.deepseek\.com|deepseek\.com|chat\.mistral\.ai|kagi\.com)$|^(com\.openai\.chatgpt|ai\.perplexity\.app\.android|com\.anthropic\.claude|com\.google\.android\.apps\.bard|com\.microsoft\.copilot)$/i;
+const aiName = (ref) => { const r = ref.toLowerCase(); return /chatgpt|openai/.test(r) ? "ChatGPT" : /perplexity/.test(r) ? "Perplexity" : /claude|anthropic/.test(r) ? "Claude" : /gemini|bard/.test(r) ? "Gemini" : /copilot/.test(r) ? "Copilot" : /meta\.ai/.test(r) ? "Meta AI" : /grok|x\.ai/.test(r) ? "Grok" : /deepseek/.test(r) ? "DeepSeek" : /mistral/.test(r) ? "Mistral" : /poe/.test(r) ? "Poe" : /you\.com/.test(r) ? "You.com" : /phind/.test(r) ? "Phind" : /kagi/.test(r) ? "Kagi" : ref; };
 const PT = "America/Los_Angeles";
 const DEFAULT_ORIGINS = ["https://studiowetware.com", "https://www.studiowetware.com", "https://network.studiowetware.com",
   "https://smallworks.studiowetware.com", "https://beachselfgrading.com", "https://www.beachselfgrading.com",
@@ -74,12 +90,24 @@ function range(q, now = Date.now()) {
     keys, key: unit === "hour" ? ptHour : (ts) => dayKey(ptDay(ts)), dayKey, today, first, last, pFirst, pLast, live, custom };
 }
 
-async function countBot(env, ua) {
+// A bot visit: counted by hour, type and name, and (in bothits) with its full user agent, the network it came from,
+// and the site and station it landed on. Bots are not people, so their user agent is kept as sent.
+async function countBot(env, ua, request, body) {
   let kind = "other", name = null;
   for (const [k, re] of BOT_KINDS) { const m = ua.match(re); if (m) { kind = k; name = m[0]; break; } }
   if (!name) { const m = ua.match(/[A-Za-z0-9._-]*(?:bot|crawl|spider)[A-Za-z0-9._-]*/i); name = m ? m[0] : "unknown"; }
   name = name.toLowerCase().replace(/[\/\s;]+$/, "").slice(0, 40) || "unknown";
-  try { await env.DB.prepare("INSERT INTO bots (hour, kind, name, n) VALUES (?,?,?,1) ON CONFLICT(hour, kind, name) DO UPDATE SET n = n + 1").bind(ptHour(Date.now()), kind, name).run(); } catch {}
+  const hour = ptHour(Date.now());
+  try { await env.DB.prepare("INSERT INTO bots (hour, kind, name, n) VALUES (?,?,?,1) ON CONFLICT(hour, kind, name) DO UPDATE SET n = n + 1").bind(hour, kind, name).run(); } catch {}
+  const cf = (request && request.cf) || {};
+  const org = typeof cf.asOrganization === "string" ? cf.asOrganization.slice(0, 80) : "";
+  let host = "", stop = "";
+  try { const b = JSON.parse(body || "{}"); if (typeof b.h === "string" && /^[a-z0-9.-]{3,80}$/i.test(b.h)) host = b.h.toLowerCase(); if (typeof b.s === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(b.s)) stop = b.s; } catch {}
+  const country = typeof cf.country === "string" && /^[A-Z]{2}$/.test(cf.country) ? cf.country : "";
+  try {
+    await env.DB.prepare("INSERT INTO bothits (hour, kind, name, op, org, ua, host, stop, country, n) VALUES (?,?,?,?,?,?,?,?,?,1) ON CONFLICT(hour, ua, org, host, stop) DO UPDATE SET n = n + 1")
+      .bind(hour, kind, name, operatorOf(ua, org), org, ua.slice(0, 300), host, stop, country).run();
+  } catch {}
 }
 
 const deviceOf = (ua) => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? "tablet" : /Mobi|iPhone|iPod|Android|IEMobile|Opera Mini/i.test(ua) ? "phone" : "desktop";
@@ -94,7 +122,7 @@ async function handleHit(request, env) {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const ua = request.headers.get("user-agent") || "";
   // Bots: counted by type and name only, never as riders.
-  if (BOT.test(ua)) { await countBot(env, ua); return new Response(null, { status: 204, headers: cors }); }
+  if (BOT.test(ua)) { let t = ""; try { t = (await request.text()).slice(0, 2000); } catch {} await countBot(env, ua, request, t); return new Response(null, { status: 204, headers: cors }); }
   // Do Not Track and Global Privacy Control: not counted at all.
   if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return new Response(null, { status: 204, headers: cors });
   const text = await request.text();
@@ -206,7 +234,7 @@ function analyse(events, newSet) {
   const st = (id) => (stops[id] = stops[id] || { views: 0, riders: new Set(), entries: 0, exits: 0, bounces: 0, clicksOut: 0, clicksIn: 0 });
   const sessions = sessionsOf(events);
   let visits = 0, clicks = 0, assistedFlows = 0, totalFlows = 0, crossSite = 0, multi = 0, duration = 0;
-  const countries = {}, regions = {}, tzs = {}, devices = {}, refs = {}, hours = new Array(24).fill(0), weekdays = new Array(7).fill(0), clickSrc = {}, visitSrc = {}, hosts = {};
+  const countries = {}, regions = {}, tzs = {}, devices = {}, refs = {}, hours = new Array(24).fill(0), weekdays = new Array(7).fill(0), clickSrc = {}, visitSrc = {}, hosts = {}, aiLand = {}, aiFrom = {};
   const countryRiders = {};
   for (const e of events) {
     riders.add(e.ih);
@@ -234,6 +262,7 @@ function analyse(events, newSet) {
     if (vs.length === 1) st(vs[0].stop).bounces++;
     const r = s.events.find(e => e.ref);
     inc(refs, r ? r.ref : "direct");
+    if (r && AI_REF.test(r.ref)) { inc(aiLand, vs[0].stop); inc(aiFrom, aiName(r.ref)); }
     for (let i = 1; i < vs.length; i++) {
       const a = vs[i - 1], b = vs[i];
       if (a.stop === b.stop) continue;
@@ -264,7 +293,7 @@ function analyse(events, newSet) {
     stops: outStops, lines,
     geo: { countries, countryRiders: cr, regions, tz: tzs },
     time: { hours, weekdays },
-    sources: { refs, devices, clickSrc, visitSrc, hosts },
+    sources: { refs, devices, clickSrc, visitSrc, hosts, aiLand, aiFrom },
     flows: [...flows.values()].sort((a, b) => b.n - a.n).slice(0, 500)
   };
 }
@@ -351,14 +380,14 @@ function rollOf(events) {
   const ln = {}; for (const [id, l] of Object.entries(a.lines)) if (l.visits || l.trips) ln[id] = [l.visits, l.riders, l.trips, Math.round(l.avgStops * l.trips)];
   return { v: t.visits, r: t.riders, s: t.sessions, c: t.clicks, ms: t.multiStopSessions, m: t.moves, am: t.assistedMoves, x: t.crossSiteMoves, dur, st, ln,
     co: a.geo.countries, cr: a.geo.countryRiders, rg: a.geo.regions, tz: a.geo.tz, h: a.time.hours, w: a.time.weekdays,
-    rf: a.sources.refs, dv: a.sources.devices, cs: a.sources.clickSrc, vs: a.sources.visitSrc, ho: a.sources.hosts,
+    rf: a.sources.refs, dv: a.sources.devices, cs: a.sources.clickSrc, vs: a.sources.visitSrc, ho: a.sources.hosts, al: a.sources.aiLand, af: a.sources.aiFrom,
     fl: a.flows.slice(0, 200).map(f => [f.from, f.to, f.n, f.assisted, f.cross]), ih: [...new Set(events.map(e => e.ih))] };
 }
 // Add rollup rows back up into the same shape analyse() gives.
 function fromRolls(list) {
   const T = { riders: 0, sessions: 0, visits: 0, clicks: 0, multiStopSessions: 0, moves: 0, assistedMoves: 0, crossSiteMoves: 0 };
   const stops = {}, L = {}, geo = { countries: {}, countryRiders: {}, regions: {}, tz: {} }, time = { hours: new Array(24).fill(0), weekdays: new Array(7).fill(0) };
-  const sources = { refs: {}, devices: {}, clickSrc: {}, visitSrc: {}, hosts: {} }, flows = new Map(), ids = new Set();
+  const sources = { refs: {}, devices: {}, clickSrc: {}, visitSrc: {}, hosts: {}, aiLand: {}, aiFrom: {} }, flows = new Map(), ids = new Set();
   let dur = 0, idsOk = true;
   for (const r of list) {
     T.visits += r.v || 0; T.sessions += r.s || 0; T.clicks += r.c || 0; T.multiStopSessions += r.ms || 0; T.moves += r.m || 0; T.assistedMoves += r.am || 0; T.crossSiteMoves += r.x || 0; T.riders += r.r || 0; dur += r.dur || 0;
@@ -368,6 +397,8 @@ function fromRolls(list) {
     add(geo.countries, r.co); add(geo.countryRiders, r.cr); add(geo.regions, r.rg); add(geo.tz, r.tz);
     (r.h || []).forEach((n, i) => { time.hours[i] += n; }); (r.w || []).forEach((n, i) => { time.weekdays[i] += n; });
     add(sources.refs, r.rf); add(sources.devices, r.dv); add(sources.clickSrc, r.cs); add(sources.visitSrc, r.vs); add(sources.hosts, r.ho);
+    if (r.al) add(sources.aiLand, r.al); if (r.af) add(sources.aiFrom, r.af);
+    if (!r.af && r.rf) for (const [k, n] of Object.entries(r.rf)) if (AI_REF.test(k)) inc(sources.aiFrom, aiName(k), n);
     for (const [from, to, n, as, cr] of r.fl || []) { const k = from + ">" + to, f = flows.get(k) || { from, to, n: 0, assisted: 0, cross: 0 }; f.n += n; f.assisted += as; f.cross += cr; flows.set(k, f); }
   }
   if (idsOk) T.riders = ids.size; else T.ridersSummed = true;
@@ -396,6 +427,7 @@ async function rollup(env, maxDays) {
   }
   try { await env.DB.prepare("UPDATE rollup SET data = json_remove(data, '$.ih') WHERE day < ? AND json_extract(data, '$.ih') IS NOT NULL").bind(addDays(today, -RETAIN_DAYS)).run(); } catch {}
   try { await env.DB.prepare("DELETE FROM cache WHERE at < ?").bind(Date.now() - 2 * 86400e3).run(); } catch {}
+  try { await env.DB.prepare("DELETE FROM bothits WHERE hour < ?").bind(addDays(today, -400) + " 00").run(); } catch {}
   return n;
 }
 
@@ -432,6 +464,19 @@ async function botsFor(env, R) {
     for (const r of rs) { inc(out.kinds, r.kind, r.n); (out.names[r.kind] = out.names[r.kind] || {})[r.name] = r.n; out.total += r.n; }
     const p = await env.DB.prepare("SELECT SUM(n) AS n FROM bots WHERE hour >= ? AND hour < ?").bind(R.unit === "hour" ? ptHour(R.prevSince) : R.pFirst + " 00", R.unit === "hour" ? ptHour(R.since) : R.first + " 00").first();
     out.prev = (p && p.n) || 0;
+    // details kept since the bot detail update: company, AI crawlers, pages, sites, full signatures
+    try {
+      const d = (await env.DB.prepare("SELECT kind, name, op, org, ua, host, stop, country, SUM(n) AS n FROM bothits WHERE hour >= ? AND hour < ? GROUP BY kind, name, op, org, ua, host, stop, country").bind(R.unit === "hour" ? ptHour(R.since) : R.first + " 00", end).all()).results || [];
+      const ops = {}, opKind = {}, ai = {}, aiOps = {}, aiPages = {}, botPages = {}, hosts = {}, sigs = {}, orgs = {}, countries = {};
+      let n = 0;
+      for (const r of d) {
+        n += r.n; inc(ops, r.op, r.n); opKind[r.op] = opKind[r.op] || r.kind; inc(hosts, r.host || "(unknown site)", r.n); inc(sigs, r.ua || "(empty)", r.n); inc(orgs, r.org || "(unknown network)", r.n); inc(countries, r.country || "?", r.n);
+        if (r.stop) inc(botPages, r.stop, r.n);
+        if (r.kind === "ai") { inc(ai, r.name, r.n); inc(aiOps, r.op, r.n); if (r.stop) inc(aiPages, r.stop, r.n); }
+      }
+      const cap = (o, k) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k));
+      out.detail = { n, ops, opKind, ai, aiOps, aiPages, botPages, hosts, sigs: cap(sigs, 200), orgs: cap(orgs, 100), countries };
+    } catch { out.detail = null; }
     return out;
   } catch { return null; }
 }

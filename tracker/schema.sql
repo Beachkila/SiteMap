@@ -42,3 +42,5 @@ CREATE TABLE IF NOT EXISTS cache (k TEXT PRIMARY KEY, at INTEGER NOT NULL, data 
 CREATE TABLE IF NOT EXISTS rollup (day TEXT PRIMARY KEY, data TEXT NOT NULL);
 -- Bot visits filtered out of the counts, by hour (Pacific), type and bot name. Nothing else is kept.
 CREATE TABLE IF NOT EXISTS bots (hour TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (hour, kind, name));
+-- Bot visits with detail: full user agent, network owner, company, site and station. Bots only, never people. Kept about 13 months.
+CREATE TABLE IF NOT EXISTS bothits (hour TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, op TEXT, org TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL, host TEXT NOT NULL DEFAULT '', stop TEXT NOT NULL DEFAULT '', country TEXT, n INTEGER NOT NULL, PRIMARY KEY (hour, ua, org, host, stop));

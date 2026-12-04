@@ -192,6 +192,28 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
   .dates label{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border-radius:10px;padding:8px 12px;margin-bottom:8px}
   .bigbtn{display:block;width:100%;padding:12px;border-radius:12px;font-weight:800;background:var(--accent);color:#000;border:0;margin-top:10px}
 }
+.pvn{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.pvn b,.pvt b{display:block;font-size:30px;font-weight:800;line-height:1}.pvn span,.pvt span{font-size:12px;color:var(--muted)}
+.pn{color:#35b779}.bn{color:#b7b5ae}
+.pvb{display:flex;border-radius:7px;overflow:hidden;background:var(--panel2)}.pvb i{display:block;height:100%}
+.pp{background:#35b779}.bb{background:#6b6a66}
+.srow{padding:9px 12px;border-top:1px solid var(--rule)}.srow:first-of-type{border-top:0}
+.srt{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:5px}.srt .muted{font-size:12px;white-space:nowrap}
+.lg{font-size:12px;color:var(--muted);margin-right:14px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.who{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--rule)}
+.box > .who:first-of-type{border-top:0}
+.box:not(.open) > .who.more{display:none}
+.who .wt{flex:1;min-width:0}.who .wt b{display:block;font-size:15px}.who .wt small{color:var(--muted);font-size:12px}
+.who .wn{font-size:16px;font-weight:700}
+.bico{flex:none;width:28px;height:28px;border-radius:7px;background:#fff;display:grid;place-items:center;overflow:hidden;position:relative}
+.bico img{width:20px;height:20px;display:block}
+.bico .btag{display:none}
+.bico.noimg{background:none;width:auto;height:auto}.bico.noimg img{display:none}.bico.noimg .btag{display:inline-block}
+.btag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;color:#000;white-space:nowrap;margin-top:3px}
+.bname{display:inline-flex;align-items:center;gap:8px}.bname .bico{width:22px;height:22px;border-radius:5px}.bname .bico img{width:16px;height:16px}
+details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13px}
+.pvt{display:flex;gap:14px;align-items:flex-end;margin-bottom:6px}.pvt b{font-size:24px}
+@media(max-width:980px){.botgrid{grid-template-columns:1fr!important}}
 .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--rule);vertical-align:-2px;margin-right:6px}
 </style>
 </head>
@@ -612,7 +634,7 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
     if (!a.length) return '<div class="empty">Nothing yet.</div>';
     return '<div class="rkw"><table>' + a.map(function (x, i) { return '<tr' + (i >= n ? ' class="more"' : "") + "><td>" + f(x[0]) + '</td><td class="n">' + num(x[1]) + '</td><td class="n muted">' + pct(x[1], t) + '</td><td style="width:28%"><span class="bar" style="width:' + Math.max(2, 100 * x[1] / mx) + '%"></span></td></tr>'; }).join("") + "</table>" + (a.length > n ? '<button class="showall" data-n="' + a.length + '">Show all ' + a.length + "</button>" : "") + "</div>";
   }
-  document.addEventListener("click", function (e) { var b = e.target.closest(".showall"); if (!b) return; var w = b.closest(".rkw"), on = w.classList.toggle("open"); b.textContent = on ? "Show fewer" : "Show all " + b.dataset.n; });
+  document.addEventListener("click", function (e) { var b = e.target.closest(".showall"); if (!b || b.classList.contains("whoall")) return; var w = b.closest(".rkw"), on = w.classList.toggle("open"); b.textContent = on ? "Show fewer" : "Show all " + b.dataset.n; });
   // Visits, riders and downloads per hour (24 hours), per day (7 and 30 days) or per week (1 year).
   function trendChart() {
     var S = SUM.series || [], dl = (DL && !DL.error && DL.series) || {};
@@ -657,7 +679,7 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
       tile("lines", "⇄", "#bf5af2", "Lines", L.slice(0, 3).map(function (x) { return '<div class="ln"><span>' + esc(x.l.n) + "</span><b>" + pct(x.v, lt) + '</b></div><div class="lb"><i style="width:' + 100 * x.v / lt + "%;background:" + x.l.c + '"></i></div>'; }).join("")) +
       tile("sources", "◐", "#64d2ff", "New vs returning", '<svg viewBox="0 0 36 36" style="width:46px;height:46px;display:block;margin:2px 0 4px"><circle cx="18" cy="18" r="15" fill="none" stroke="#252522" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="' + (94.25 * np / 100) + ' 95" transform="rotate(-90 18 18)"/></svg><div class="sm"><b style="color:#30d158">' + np + "% new</b> · " + (100 - np) + "% back</div>") +
       tile("places", "◷", "#ff9f0a", "Time of day", spark(hrs, "#ff9f0a") + '<div class="sm">' + (sum(hrs) ? "Busiest " + hName(hi) + "–" + hName((hi + 1) % 24) : "No visits yet") + "</div>") +
-      tile("bots", "⚙", "#8e8e93", "Bots & AI", b ? '<div class="big">' + num(b.total) + '</div><div class="sm">' + num(aiC) + " AI crawler" + (aiC === 1 ? "" : "s") + " · " + num(aiN) + " from AI answers</div>" : '<div class="sm">Not counted yet</div>') +
+      tile("bots", "⚙", "#8e8e93", "Bots & AI", b ? '<div class="pvt"><div><b class="pn">' + num(t.visits || 0) + '</b><span>people</span></div><div><b class="bn">' + num(b.total) + '</b><span>bots</span></div></div>' + splitBar(t.visits || 0, b.total, 7) + '<div class="sm">' + (b.detail && b.detail.who && b.detail.who.length ? "mostly " + esc(b.detail.who[0].name) : "bot visits") + "</div>" : '<div class="sm">Not counted yet</div>') +
       "</div>";
   }
   function miniWorld() {
@@ -684,7 +706,7 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
     sh.innerHTML = '<div class="sh"><div class="grab"></div><div><h2>' + esc(SHEETS[SHEET] || "") + '</h2><button id="shx" aria-label="Close">✕</button></div>' + (SHEET !== "dates" ? '<div class="muted" style="font-size:13px">' + esc(PERIOD()) + "</div>" : "") + '</div><div id="shb"></div>';
     var b = $("#shb");
     if (SHEET === "overview") { b.innerHTML = cards() + trendChart(); }
-    else if (SHEET === "bots") { b.innerHTML = aiAnswersBox() + botsBox(); }
+    else if (SHEET === "bots") { b.innerHTML = botsSection(); }
     else if (SHEET === "dates") b.innerHTML = datesHtml();
     else tabInto(SHEET, b);
     $("#shx").onclick = closeSheet;
@@ -784,7 +806,7 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
     var top = function (k) { var a = rs.filter(function (r) { return r[k]; }).sort(function (a, b) { return b[k] - a[k]; }).slice(0, 10), mx = a.length ? a[0][k] : 1; return a.length ? "<table>" + a.map(function (r) { return "<tr><td>" + dotFor(r.id) + esc(r.name) + '</td><td class="n">' + num(r[k]) + '</td><td style="width:30%"><span class="bar" style="width:' + 100 * r[k] / mx + '%"></span></td></tr>'; }).join("") + "</table>" : '<div class="empty">Nothing yet.</div>'; };
     m.innerHTML = '<div class="grid2">' +
       '<div class="box"><h2>Where riders came from</h2>' + rankTable(so.refs, function (k) { return k === "direct" ? '<span class="muted">Direct or unknown</span>' : esc(k); }) + "</div>" +
-      '<div class="box"><h2>New and returning riders</h2><div class="pad">' + stackBar({ New: t.newRiders || 0, Returning: t.returningRiders || 0 }, { New: "#35b779", Returning: "#31688e" }) + '<p class="muted" style="font-size:12px">Returning = seen before this period.</p></div></div>' + aiAnswersBox() + botsBox() +
+      '<div class="box"><h2>New and returning riders</h2><div class="pad">' + stackBar({ New: t.newRiders || 0, Returning: t.returningRiders || 0 }, { New: "#35b779", Returning: "#31688e" }) + '<p class="muted" style="font-size:12px">Returning = seen before this period.</p></div></div>' + '<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start" class="botgrid">' + botsBox() + "</div>" + aiAnswersBox() + botsTech() +
       '<div class="box"><h2>Devices</h2><div class="pad">' + (sum(so.devices) ? stackBar(so.devices, { phone: "#6ece58", tablet: "#26828e", desktop: "#482878", unknown: "#555" }) : '<div class="muted">Starts with the location update.</div>') + "</div></div>" +
       '<div class="box"><h2>How people moved with S.We.T.A.</h2><div class="pad"><div class="sub">Clicks</div>' + (sum(so.clickSrc) ? stackBar(so.clickSrc, { strip: "#f2b134", map: "#4fd1c5", other: "#555" }) : '<div class="muted">No clicks yet.</div>') + '<div class="sub">Visits counted by</div>' + (sum(so.visitSrc) ? stackBar(so.visitSrc, { strip: "#f2b134", map: "#4fd1c5", other: "#555" }) : "") + "</div></div>" +
       '<div class="box"><h2>Where trips start</h2>' + top("entries") + "</div>" +
@@ -794,49 +816,68 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
   }
 
   // Bot visits the tracker filtered out, by type, with the names under each.
+  // ---------- bots and AI: people vs bots, who the bots were, AI answers ----------
   var BOTK = [["ai", "AI crawlers", "#bf5af2"], ["search", "Search engines", "#26828e"], ["seo", "SEO crawlers", "#f2b134"], ["seo_ai", "SEO and AI (before Nov 24)", "#c9a227"], ["preview", "Link previews", "#6ece58"], ["tool", "Automated tools", "#e5483b"], ["other", "Other bots", "#777"]];
   var BOTLBL = {}; BOTK.forEach(function (k) { BOTLBL[k[0]] = k[1]; });
+  var TAGS = { ai: ["AI", "#bf5af2"], search: ["Search", "#4fb3c4"], seo: ["SEO", "#f2b134"], preview: ["Preview", "#6ece58"], tool: ["Script", "#e5483b"], other: ["?", "#8e8e93"] };
+  var SITE_NAMES = { "board.studiowetware.com": "Project board", "studiowetware.com": "studiowetware.com", "beachselfgrading.com": "beachselfgrading.com", "tag.beachselfgrading.com": "Beach-Tag maker", "network.studiowetware.com": "Cyanotype Network", "beachkila.github.io": "S.We.T.A. map", "idla.studiowetware.com": "IDLA", "smallworks.studiowetware.com": "Small Works" };
+  var siteName = function (h) { h = String(h || "").replace(/^www\./, ""); return SITE_NAMES[h] || h; };
+  // Company icons come from DuckDuckGo's icon service, looked up by the company's website; no icon falls back to the type tag.
+  var iconOf = function (domain, tag) {
+    var t = '<span class="btag" style="background:' + tag[1] + '">' + esc(tag[0]) + "</span>";
+    return domain ? '<span class="bico"><img src="https://icons.duckduckgo.com/ip3/' + encodeURIComponent(domain) + '.ico" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\')">' + t + "</span>" : '<span class="bico noimg">' + t + "</span>";
+  };
+  var AI_SITES = { ChatGPT: "chatgpt.com", Perplexity: "perplexity.ai", Claude: "claude.ai", Gemini: "gemini.google.com", Copilot: "copilot.microsoft.com", "Meta AI": "meta.ai", Grok: "grok.com", DeepSeek: "deepseek.com", Mistral: "mistral.ai", Poe: "poe.com", "You.com": "you.com", Phind: "phind.com", Kagi: "kagi.com" };
   // People who arrived by clicking a link in an AI answer (ChatGPT, Perplexity, Claude, Gemini, Copilot...).
   function aiAnswersBox() {
     var so = SUM.sources || {}, f = so.aiFrom || {}, n = sum(f), all = sum(so.refs) || 1;
-    return '<div class="box"><h2>AI answers<span class="sp"></span><span class="muted">' + num(n) + " trips · " + pct(n, all) + " of all trips</span></h2>" +
-      (n ? rankTable(f, function (k) { return esc(k); }, 10) : '<div class="empty">No one arrived from an AI answer in this period.</div>') +
-      '<p class="muted" style="font-size:12px;margin:0 12px 12px">Trips that started from a link in ChatGPT, Perplexity, Claude, Gemini, Copilot and other AI answer sites.</p></div>';
+    return '<div class="box" style="grid-column:1/-1"><h2>AI answers<span class="sp"></span><span class="muted">' + (n ? num(n) + " trips · " + pct(n, all) + " of all trips" : "") + "</span></h2>" +
+      (n ? rankTable(f, function (k) { return '<span class="bname">' + iconOf(AI_SITES[k], ["AI", "#bf5af2"]) + esc(k) + "</span>"; }, 10) : '<div class="empty" style="padding:14px 12px">No one arrived from ChatGPT, Perplexity, Claude, Gemini or Copilot in this period.</div>') + "</div>";
   }
+  function splitBar(p, b, h) { var t = p + b || 1; return '<div class="pvb" style="height:' + (h || 14) + 'px"><i class="pp" style="width:' + 100 * p / t + '%"></i><i class="bb" style="width:' + 100 * b / t + '%"></i></div>'; }
   function botsBox() {
-    var b = SUM.bots;
-    if (!b) return '<div class="box"><h2>Bots filtered out</h2><div class="empty">Starts counting after the database update (see the README).</div></div>';
-    var cols = {}; BOTK.forEach(function (k) { cols[k[1]] = k[2]; });
-    var byLabel = {}; Object.keys(b.kinds).forEach(function (k) { byLabel[BOTLBL[k] || k] = b.kinds[k]; });
-    var d = b.detail, so = SUM.sources || {}, land = so.aiLand || {};
-    var head = '<div class="box" style="grid-column:1/-1"><h2>Bots filtered out<span class="sp"></span><span class="muted">' + num(b.total) + " bot visits" + (b.prev || b.total ? " · " + num(b.prev) + " the period before" : "") + '</span></h2><div class="pad">' +
-      (b.total ? stackBar(byLabel, cols) : '<div class="muted">No bots counted in this period.</div>') +
-      '<p class="muted" style="font-size:12px;margin:8px 0 0">Only bots that run the page script reach the tracker, so most AI crawlers never show up here. Visitors with Do Not Track or Global Privacy Control are not counted at all.</p></div>';
-    var sec = function (title, body) { return '<div style="border-top:1px solid var(--rule)"><div class="sub" style="padding:0 12px">' + title + "</div>" + body + "</div>"; };
-    var detail = "";
-    if (!d || !d.n) detail = '<div class="pad muted" style="border-top:1px solid var(--rule);font-size:13px">' + (d ? "No detailed bot visits in this period yet. Company, page and network details are kept from Nov 24 on." : "Bot details start after the database update (migrate-bots.sql in the README).") + "</div>";
-    else {
-      var kindTag = function (op) { var k = d.opKind[op]; return k ? ' <span class="muted" style="font-size:11px">' + esc(BOTLBL[k] || k) + "</span>" : ""; };
-      // pages: AI crawler reads next to people sent by AI answers
-      var ids = {}; Object.keys(d.aiPages || {}).concat(Object.keys(land)).forEach(function (k) { ids[k] = 1; });
+    var b = SUM.bots, t = SUM.totals || {};
+    if (!b) return '<div class="box"><h2>People vs. bots</h2><div class="empty">Bots start counting after the database update (see the README).</div></div>';
+    var d = b.detail, P = SUM.prev, people = t.visits || 0, bots = b.total || 0;
+    var share = people + bots ? Math.round(100 * bots / (people + bots)) : 0;
+    var pShare = P && (P.visits || b.prev) ? Math.round(100 * (b.prev || 0) / ((P.visits || 0) + (b.prev || 0))) : null;
+    var out = '<div class="box"><h2>People vs. bots<span class="sp"></span><span class="muted">visits</span></h2><div class="pad">' +
+      '<div class="pvn"><div><b class="pn">' + num(people) + '</b><span>people</span></div><div style="text-align:right"><b class="bn">' + num(bots) + "</b><span>bots</span></div></div>" + splitBar(people, bots) +
+      '<div class="muted" style="font-size:13px;margin-top:8px;color:var(--ink)">Bots were <b>' + share + "%</b> of visits." + (pShare != null ? ' <span class="muted">Period before: ' + pShare + "%.</span>" : "") + "</div></div></div>";
+    // by site: people visits next to bot visits
+    var ph = (SUM.sources || {}).hosts || {}, bh = (d && d.hosts) || {}, sites = {};
+    Object.keys(ph).concat(Object.keys(bh)).forEach(function (h) { if (h && h !== "(unknown site)") sites[siteName(h)] = sites[siteName(h)] || [0, 0]; });
+    Object.keys(ph).forEach(function (h) { if (sites[siteName(h)]) sites[siteName(h)][0] += ph[h]; });
+    Object.keys(bh).forEach(function (h) { if (sites[siteName(h)]) sites[siteName(h)][1] += bh[h]; });
+    var sr = Object.keys(sites).map(function (k) { return [k, sites[k][0], sites[k][1]]; }).sort(function (x, y) { return (y[1] + y[2]) - (x[1] + x[2]); });
+    out += '<div class="box"><h2>By site</h2>' + (sr.length ? sr.map(function (r) { return '<div class="srow"><div class="srt"><span>' + esc(r[0]) + '</span><span class="muted">' + num(r[1]) + (r[1] === 1 ? " person" : " people") + " · " + num(r[2]) + (r[2] === 1 ? " bot" : " bots") + "</span></div>" + splitBar(r[1], r[2], 8) + "</div>"; }).join("") +
+      '<div class="pad" style="padding-top:8px"><span class="lg"><i class="pp"></i>people</span><span class="lg"><i class="bb"></i>bots</span></div>' : '<div class="empty">No visits yet.</div>') +
+      (d && d.n < bots ? '<p class="muted" style="font-size:12px;margin:0 12px 12px">' + num(bots - d.n) + " bot visits from before Nov 24 have no site recorded.</p>" : "") + "</div>";
+    // who the bots were
+    var who = (d && d.who) || [];
+    out += '<div class="box"><h2>Who the bots were</h2>' + (who.length ? who.map(function (w, i) { var tg = TAGS[w.kind] || TAGS.other; return '<div class="who' + (i >= 8 ? " more" : "") + '">' + iconOf(w.domain, tg) + '<div class="wt"><b>' + esc(w.name) + '</b><small>' + esc(w.desc) + ' · <span style="color:' + tg[1] + '">' + esc(BOTLBL[w.kind] || "Other") + '</span></small></div><div class="wn">' + num(w.n) + "</div></div>"; }).join("") : '<div class="empty">' + (bots ? "These visits were recorded before Nov 24, when bots started being identified." : "No bots in this period.") + "</div>") +
+      (who.length > 8 ? '<button class="showall whoall" data-n="' + who.length + '">Show all ' + who.length + "</button>" : "") + "</div>";
+    return out;
+  }
+  // the raw detail, folded away
+  function botsTech() {
+    var b = SUM.bots; if (!b) return "";
+    var d = b.detail, sec = function (title, body) { return '<div style="border-top:1px solid var(--rule)"><div class="sub" style="padding:0 12px">' + title + "</div>" + body + "</div>"; };
+    var inner = "";
+    if (d && d.n) {
+      var land = (SUM.sources || {}).aiLand || {}, ids = {};
+      Object.keys(d.aiPages || {}).concat(Object.keys(land)).forEach(function (k) { ids[k] = 1; });
       var pr = Object.keys(ids).map(function (k) { return [k, (d.aiPages || {})[k] || 0, land[k] || 0]; }).sort(function (x, y) { return (y[1] + y[2]) - (x[1] + x[2]); });
-      var pages = pr.length ? '<div class="rkw"><table><tr><th>Station</th><th class="n">AI crawler reads</th><th class="n">Sent by AI answers</th></tr>' + pr.map(function (r, i) { return "<tr" + (i >= 12 ? ' class="more"' : "") + "><td>" + dotFor(r[0]) + esc(nm(r[0])) + '</td><td class="n">' + num(r[1]) + '</td><td class="n">' + num(r[2]) + "</td></tr>"; }).join("") + "</table>" + (pr.length > 12 ? '<button class="showall" data-n="' + pr.length + '">Show all ' + pr.length + "</button>" : "") + "</div>" : '<div class="empty">No AI reads or AI answer visits yet.</div>';
-      detail = '<div class="grid2" style="gap:0">' +
-        sec("By company · " + num(d.n) + " visits with details", rankTable(d.ops, function (k) { return esc(k) + kindTag(k); }, 10)) +
-        sec("AI crawlers · " + num(sum(d.ai)), sum(d.ai) ? rankTable(d.ai, function (k) { return esc(k); }, 10) : '<div class="empty">No AI crawlers ran the page script in this period.</div>') +
-        "</div>" +
-        sec("Pages AI reads, and where AI answers sent people", pages) +
-        '<div class="grid2" style="gap:0">' +
-        sec("Sites bots landed on", rankTable(d.hosts, function (k) { return esc(k); }, 8)) +
-        sec("Networks they came from", rankTable(d.orgs, function (k) { return esc(k); }, 8)) +
-        "</div>" +
+      inner += sec("Pages AI reads, and where AI answers sent people", pr.length ? "<table><tr><th>Station</th><th class=\"n\">AI reads</th><th class=\"n\">Sent by AI answers</th></tr>" + pr.slice(0, 30).map(function (r) { return "<tr><td>" + dotFor(r[0]) + esc(nm(r[0])) + '</td><td class="n">' + num(r[1]) + '</td><td class="n">' + num(r[2]) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">None yet.</div>') +
+        sec("By company", rankTable(d.ops, function (k) { return esc(k); }, 10)) +
+        sec("Networks they came from", rankTable(d.orgs, function (k) { return esc(k); }, 10)) +
         sec("Bot signatures (full user agent)", rankTable(d.sigs, function (k) { return '<span style="font-family:var(--mono);font-size:11px;word-break:break-all">' + esc(k) + "</span>"; }, 8));
     }
-    var names = b.total ? '<details style="border-top:1px solid var(--rule)"><summary class="sub" style="padding:8px 12px;cursor:pointer">By bot name and type</summary><div class="grid2" style="gap:0">' + BOTK.filter(function (k) { return b.kinds[k[0]]; }).map(function (k) {
-        return '<div style="border-top:1px solid var(--rule)"><div class="sub" style="padding:0 12px"><b class="swatch" style="background:' + k[2] + '"></b>' + k[1] + " · " + num(b.kinds[k[0]]) + "</div>" + rankTable(b.names[k[0]], function (n) { return esc(n); }, 8) + "</div>";
-      }).join("") + "</div></details>" : "";
-    return head + detail + names + "</div>";
+    inner += sec("Saved bot names (before and after Nov 24)", '<div class="grid2" style="gap:0">' + BOTK.filter(function (k) { return b.kinds[k[0]]; }).map(function (k) { return '<div><div class="sub" style="padding:0 12px">' + k[1] + " · " + num(b.kinds[k[0]]) + "</div>" + rankTable(b.names[k[0]], function (n) { return esc(n); }, 8) + "</div>"; }).join("") + "</div>");
+    return '<details class="box tech" style="grid-column:1/-1"><summary>Technical details</summary>' + inner + '<p class="muted" style="font-size:12px;margin:10px 12px">Only bots that run the page script reach the tracker, so most AI crawlers never show up. Visitors with Do Not Track or Global Privacy Control are not counted at all.</p></details>';
   }
+  function botsSection() { return botsBox() + aiAnswersBox() + botsTech(); }
+  document.addEventListener("click", function (e) { var b = e.target.closest(".whoall"); if (!b) return; var box = b.parentNode, on = box.classList.toggle("open"); b.textContent = on ? "Show fewer" : "Show all " + b.dataset.n; }, true);
 
   // ---------- places ----------
   var WORLD = null;

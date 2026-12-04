@@ -11,7 +11,7 @@ const SRCS = new Set(["strip", "map", "beacon"]); // beacon: a page counted with
 const BOT = /bot|crawl|spider|claude-user|claude-web|anthropic-ai|perplexity-user|meta-externalfetcher|mistralai-user|google-extended|googleother|novaact|headless|lighthouse|preview|facebookexternalhit|slurp|python|curl\/|wget|puppeteer|playwright|selenium|phantomjs|go-http-client|node-fetch|axios|okhttp|scrapy|gptbot|chatgpt|perplexity|ccbot|bytespider|pagespeed|gtmetrix|pingdom|whatsapp|semrush|ahrefs/i;
 // Bot types for the Sources tab, checked in this order (AI crawlers first).
 const BOT_KINDS = [
-  ["ai", /gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic-ai|perplexitybot|perplexity-user|perplexity|ccbot|bytespider|amazonbot|meta-externalagent|meta-externalfetcher|cohere-ai|diffbot|youbot|ai2bot|timpibot|imagesiftbot|applebot-extended|googleother|google-extended|mistralai-user|duckassistbot|novaact|deepseekbot|grokbot|xai-|kangaroo bot|omgili|webzio-extended|petalbot/i],
+  ["ai", /meta-webindexer|meta-externalfetcher|facebookbot|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic-ai|perplexitybot|perplexity-user|perplexity|ccbot|bytespider|amazonbot|meta-externalagent|meta-externalfetcher|cohere-ai|diffbot|youbot|ai2bot|timpibot|imagesiftbot|applebot-extended|googleother|google-extended|mistralai-user|duckassistbot|novaact|deepseekbot|grokbot|xai-|kangaroo bot|omgili|webzio-extended|petalbot/i],
   ["search", /googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandexbot|yandex|applebot|petalbot|sogou|seznambot|qwantify|mojeek/i],
   ["seo", /ahrefsbot|ahrefs|semrushbot|semrush|mj12bot|dotbot|rogerbot|screaming frog|serpstatbot|dataforseobot|blexbot|barkrowler|seekportbot|megaindex|linkdexbot/i],
   ["preview", /facebookexternalhit|facebookcatalog|twitterbot|slackbot|slack-imgproxy|discordbot|whatsapp|telegrambot|linkedinbot|pinterestbot|pinterest|skypeuripreview|iframely|embedly|redditbot|vkshare|tumblr|mastodon|bluesky|preview/i],
@@ -32,6 +32,71 @@ const operatorOf = (ua, org) => { for (const [re, n] of OPERATORS) if (re.test(u
 // Sites that are AI answer engines: people arriving from them are counted as "AI answers".
 const AI_REF = /(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|bard\.google\.com|copilot\.microsoft\.com|copilot\.cloud\.microsoft|meta\.ai|grok\.com|x\.ai|poe\.com|you\.com|phind\.com|chat\.deepseek\.com|deepseek\.com|chat\.mistral\.ai|kagi\.com)$|^(com\.openai\.chatgpt|ai\.perplexity\.app\.android|com\.anthropic\.claude|com\.google\.android\.apps\.bard|com\.microsoft\.copilot)$/i;
 const aiName = (ref) => { const r = ref.toLowerCase(); return /chatgpt|openai/.test(r) ? "ChatGPT" : /perplexity/.test(r) ? "Perplexity" : /claude|anthropic/.test(r) ? "Claude" : /gemini|bard/.test(r) ? "Gemini" : /copilot/.test(r) ? "Copilot" : /meta\.ai/.test(r) ? "Meta AI" : /grok|x\.ai/.test(r) ? "Grok" : /deepseek/.test(r) ? "DeepSeek" : /mistral/.test(r) ? "Mistral" : /poe/.test(r) ? "Poe" : /you\.com/.test(r) ? "You.com" : /phind/.test(r) ? "Phind" : /kagi/.test(r) ? "Kagi" : ref; };
+// Plain names for bots on the dashboard: who it is, what type, one line on what it does, and the site its icon comes from.
+// Checked in order against the bot's user agent with any links and emails removed.
+const BOT_INFO = [
+  [/meta-webindexer|meta-externalagent|meta-externalfetcher|facebookbot/i, "Meta AI search", "ai", "Reads pages so Meta AI can answer questions and link to you", "meta.com"],
+  [/facebookexternalhit|facebookcatalog/i, "Facebook link preview", "preview", "Builds the preview card when your link is shared on Facebook, Instagram or Messenger", "facebook.com"],
+  [/oai-searchbot/i, "ChatGPT search", "ai", "Indexes pages so ChatGPT search can show and link them", "chatgpt.com"],
+  [/chatgpt-user/i, "ChatGPT, for a user", "ai", "ChatGPT opening your page because someone asked it to", "chatgpt.com"],
+  [/gptbot/i, "OpenAI GPTBot", "ai", "Collects pages for OpenAI's AI models", "openai.com"],
+  [/claude-searchbot/i, "Claude search", "ai", "Indexes pages so Claude can find and cite them", "claude.ai"],
+  [/claude-user|claude-web/i, "Claude, for a user", "ai", "Claude opening your page because someone asked it to", "claude.ai"],
+  [/claudebot|anthropic-ai/i, "Anthropic ClaudeBot", "ai", "Collects pages for Anthropic's Claude models", "anthropic.com"],
+  [/perplexity-user/i, "Perplexity, for a user", "ai", "Perplexity opening your page because someone asked it to", "perplexity.ai"],
+  [/perplexitybot|perplexity/i, "Perplexity", "ai", "Indexes pages for Perplexity's AI answers", "perplexity.ai"],
+  [/google-extended|googleother/i, "Google AI", "ai", "Google crawler for Gemini and other AI products", "gemini.google.com"],
+  [/googlebot|google-inspectiontool|adsbot-google|mediapartners-google/i, "Google search", "search", "Google's search engine", "google.com"],
+  [/applebot-extended/i, "Apple AI", "ai", "Collects pages for Apple's AI models", "apple.com"],
+  [/applebot/i, "Apple search", "search", "Powers Siri and Spotlight suggestions", "apple.com"],
+  [/bingbot|bingpreview|msnbot|adidxbot/i, "Bing search", "search", "Microsoft's search engine; also feeds Copilot", "bing.com"],
+  [/duckassistbot/i, "DuckDuckGo AI", "ai", "Answers for DuckDuckGo's AI assist", "duckduckgo.com"],
+  [/duckduckbot/i, "DuckDuckGo search", "search", "DuckDuckGo's search engine", "duckduckgo.com"],
+  [/yandex/i, "Yandex search", "search", "Russian search engine", "yandex.com"],
+  [/baiduspider/i, "Baidu search", "search", "Chinese search engine", "baidu.com"],
+  [/petalbot/i, "Petal search", "search", "Huawei's search engine", "petalsearch.com"],
+  [/seznambot/i, "Seznam search", "search", "Czech search engine", "seznam.cz"],
+  [/amazonbot/i, "Amazon", "ai", "Amazon's crawler for Alexa and its AI", "amazon.com"],
+  [/bytespider/i, "ByteDance (TikTok)", "ai", "Collects pages for ByteDance's AI models", "bytedance.com"],
+  [/ccbot/i, "Common Crawl", "ai", "Public web archive that many AI models train on", "commoncrawl.org"],
+  [/cohere-ai/i, "Cohere", "ai", "Collects pages for Cohere's AI models", "cohere.com"],
+  [/mistralai-user/i, "Mistral, for a user", "ai", "Mistral's Le Chat opening your page for someone", "mistral.ai"],
+  [/youbot/i, "You.com", "ai", "Indexes pages for You.com's AI search", "you.com"],
+  [/diffbot/i, "Diffbot", "ai", "Turns web pages into data for AI and search companies", "diffbot.com"],
+  [/ai2bot/i, "Ai2", "ai", "Collects pages for the Allen Institute's open AI models", "allenai.org"],
+  [/timpibot/i, "Timpi", "ai", "Indexes pages for a decentralized search engine", "timpi.io"],
+  [/ahrefs/i, "Ahrefs", "seo", "Marketing tool that maps which sites link to which", "ahrefs.com"],
+  [/semrush/i, "Semrush", "seo", "Marketing tool that tracks search rankings and links", "semrush.com"],
+  [/mj12bot/i, "Majestic", "seo", "Maps which sites link to which", "majestic.com"],
+  [/dotbot|rogerbot/i, "Moz", "seo", "Marketing tool that tracks links and rankings", "moz.com"],
+  [/dataforseobot/i, "DataForSEO", "seo", "Sells search and link data to marketers", "dataforseo.com"],
+  [/blexbot/i, "BLEXBot", "seo", "Link-mapping crawler for SEO tools", "webmeup.com"],
+  [/barkrowler/i, "Babbar", "seo", "Link-mapping crawler for SEO tools", "babbar.tech"],
+  [/serpstatbot/i, "Serpstat", "seo", "Marketing tool that tracks search rankings", "serpstat.com"],
+  [/screaming frog/i, "Screaming Frog", "seo", "Site audit tool someone ran on your site", "screamingfrog.co.uk"],
+  [/twitterbot/i, "X link preview", "preview", "Builds the preview card when your link is shared on X", "x.com"],
+  [/slackbot|slack-imgproxy/i, "Slack link preview", "preview", "Builds the preview when your link is shared in Slack", "slack.com"],
+  [/discordbot/i, "Discord link preview", "preview", "Builds the preview when your link is shared on Discord", "discord.com"],
+  [/whatsapp/i, "WhatsApp link preview", "preview", "Builds the preview when your link is shared on WhatsApp", "whatsapp.com"],
+  [/telegrambot/i, "Telegram link preview", "preview", "Builds the preview when your link is shared on Telegram", "telegram.org"],
+  [/linkedinbot/i, "LinkedIn link preview", "preview", "Builds the preview when your link is shared on LinkedIn", "linkedin.com"],
+  [/pinterest/i, "Pinterest", "preview", "Reads pages pinned or shared on Pinterest", "pinterest.com"],
+  [/redditbot/i, "Reddit link preview", "preview", "Builds the preview when your link is posted on Reddit", "reddit.com"],
+  [/bluesky|bsky/i, "Bluesky link preview", "preview", "Builds the preview when your link is shared on Bluesky", "bsky.app"],
+  [/mastodon/i, "Mastodon link preview", "preview", "Builds the preview when your link is shared on Mastodon", "joinmastodon.org"],
+  [/iframely|embedly/i, "Link embed service", "preview", "Builds link previews for other apps", null],
+  [/uptimerobot/i, "UptimeRobot", "tool", "Checks whether a site is online", "uptimerobot.com"],
+  [/pingdom/i, "Pingdom", "tool", "Checks whether a site is online and how fast", "pingdom.com"],
+  [/gtmetrix/i, "GTmetrix", "tool", "Speed test someone ran on your page", "gtmetrix.com"],
+  [/lighthouse|pagespeed/i, "Google PageSpeed", "tool", "Speed and quality test someone ran on your page", "pagespeed.web.dev"],
+  [/headless|puppeteer|playwright|selenium|phantomjs|python|curl\/|wget|go-http-client|node-fetch|axios|okhttp|java\/|scrapy|postman/i, "Unknown script", "tool", "Automated browser or script, not a search engine or AI", null]
+];
+function botInfo(ua) {
+  const bare = String(ua || "").replace(/\+?https?:\/\/\S+/gi, " ").replace(/\S+@\S+/g, " ");
+  for (const [re, name, kind, desc, domain] of BOT_INFO) if (re.test(bare)) return { name, kind, desc, domain };
+  const m = bare.match(/[A-Za-z][A-Za-z0-9._-]*(?:bot|crawler|spider|indexer|fetcher|agent)[A-Za-z0-9._-]*/i);
+  return { name: m ? m[0] : "Unidentified bot", kind: "other", desc: "A bot that didn't say who runs it", domain: null };
+}
 const PT = "America/Los_Angeles";
 const DEFAULT_ORIGINS = ["https://studiowetware.com", "https://www.studiowetware.com", "https://network.studiowetware.com",
   "https://smallworks.studiowetware.com", "https://beachselfgrading.com", "https://www.beachselfgrading.com",
@@ -93,10 +158,7 @@ function range(q, now = Date.now()) {
 // A bot visit: counted by hour, type and name, and (in bothits) with its full user agent, the network it came from,
 // and the site and station it landed on. Bots are not people, so their user agent is kept as sent.
 async function countBot(env, ua, request, body) {
-  let kind = "other", name = null;
-  for (const [k, re] of BOT_KINDS) { const m = ua.match(re); if (m) { kind = k; name = m[0]; break; } }
-  if (!name) { const m = ua.match(/[A-Za-z0-9._-]*(?:bot|crawl|spider)[A-Za-z0-9._-]*/i); name = m ? m[0] : "unknown"; }
-  name = name.toLowerCase().replace(/[\/\s;]+$/, "").slice(0, 40) || "unknown";
+  const info = botInfo(ua), kind = info.kind, name = info.name.toLowerCase().slice(0, 40);
   const hour = ptHour(Date.now());
   try { await env.DB.prepare("INSERT INTO bots (hour, kind, name, n) VALUES (?,?,?,1) ON CONFLICT(hour, kind, name) DO UPDATE SET n = n + 1").bind(hour, kind, name).run(); } catch {}
   const cf = (request && request.cf) || {};
@@ -467,15 +529,19 @@ async function botsFor(env, R) {
     // details kept since the bot detail update: company, AI crawlers, pages, sites, full signatures
     try {
       const d = (await env.DB.prepare("SELECT kind, name, op, org, ua, host, stop, country, SUM(n) AS n FROM bothits WHERE hour >= ? AND hour < ? GROUP BY kind, name, op, org, ua, host, stop, country").bind(R.unit === "hour" ? ptHour(R.since) : R.first + " 00", end).all()).results || [];
-      const ops = {}, opKind = {}, ai = {}, aiOps = {}, aiPages = {}, botPages = {}, hosts = {}, sigs = {}, orgs = {}, countries = {};
+      const ops = {}, opKind = {}, ai = {}, aiOps = {}, aiPages = {}, botPages = {}, hosts = {}, sigs = {}, orgs = {}, countries = {}, who = {}, kinds = {};
       let n = 0;
       for (const r of d) {
-        n += r.n; inc(ops, r.op, r.n); opKind[r.op] = opKind[r.op] || r.kind; inc(hosts, r.host || "(unknown site)", r.n); inc(sigs, r.ua || "(empty)", r.n); inc(orgs, r.org || "(unknown network)", r.n); inc(countries, r.country || "?", r.n);
+        const info = botInfo(r.ua), op = operatorOf(r.ua || "", r.org || "");
+        n += r.n; inc(ops, op, r.n); opKind[op] = opKind[op] || info.kind; inc(hosts, r.host || "(unknown site)", r.n); inc(sigs, r.ua || "(empty)", r.n); inc(orgs, r.org || "(unknown network)", r.n); inc(countries, r.country || "?", r.n);
+        inc(kinds, info.kind, r.n);
+        const w = who[info.name] = who[info.name] || { name: info.name, kind: info.kind, desc: info.desc, domain: info.domain, n: 0 };
+        w.n += r.n;
         if (r.stop) inc(botPages, r.stop, r.n);
-        if (r.kind === "ai") { inc(ai, r.name, r.n); inc(aiOps, r.op, r.n); if (r.stop) inc(aiPages, r.stop, r.n); }
+        if (info.kind === "ai") { inc(ai, info.name, r.n); inc(aiOps, op, r.n); if (r.stop) inc(aiPages, r.stop, r.n); }
       }
       const cap = (o, k) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k));
-      out.detail = { n, ops, opKind, ai, aiOps, aiPages, botPages, hosts, sigs: cap(sigs, 200), orgs: cap(orgs, 100), countries };
+      out.detail = { n, ops, opKind, ai, aiOps, aiPages, botPages, hosts, kinds, who: Object.values(who).sort((a, b) => b.n - a.n), sigs: cap(sigs, 200), orgs: cap(orgs, 100), countries };
     } catch { out.detail = null; }
     return out;
   } catch { return null; }

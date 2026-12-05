@@ -16,7 +16,7 @@ h1{font-size:20px;margin:0 0 2px}
 .sub{color:var(--muted);margin:0 0 14px;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input[type=password],input[type=text],input[type=search],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
+input[type=password],input[type=text],input[type=search],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
 textarea{min-height:110px;resize:vertical}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 button{font:inherit;font-weight:700;color:var(--bg);background:var(--ink);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
@@ -42,11 +42,16 @@ label{font-weight:700;font-size:13px;display:block;margin:12px 0 4px}
 .pv .u{font:11px ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all}
 .cnt{font-size:12px;color:var(--muted);text-align:right}
 .hint{font-size:12.5px;color:var(--muted)}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:16px 0 0}
+legend{font-weight:700;font-size:13px;padding:0 6px}
+label.ck{font-weight:500;display:flex;gap:8px;align-items:center;margin-top:8px}
+.npv{margin-top:10px;font-size:13px;border-left:6px solid #F2BF00;padding:6px 10px;background:var(--bg);border-radius:0;overflow-wrap:anywhere}
+.npv b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}
 </style>
 </head>
 <body>
 <h1>S.We.T.A. stop editor</h1>
-<p class="sub">Edits the Notes and featured image of each stop popup. Saves are commits to the SiteMap repo, so only a GitHub token with write access can change anything.</p>
+<p class="sub">Edits the Notes and featured image of each stop popup, and the service notice under its station strip. Saves are commits to the SiteMap repo, so only a GitHub token with write access can change anything.</p>
 
 <div class="card" id="auth">
   <label for="tok" style="margin-top:0">GitHub token (fine-grained, SiteMap repo only, Contents: read and write)</label>
@@ -70,6 +75,18 @@ label{font-weight:700;font-size:13px;display:block;margin:12px 0 4px}
       <label for="file">Featured image</label>
       <div class="row"><input type="file" id="file" accept="image/*"><button class="alt" id="noimg" type="button">Use the original image</button></div>
       <div class="hint" id="imgnote"></div>
+      <fieldset><legend>Service notice</legend>
+        <div class="hint">Shown under this stop's station strip, on the page the stop points to. Visitors can hide it.</div>
+        <label class="ck"><input type="checkbox" id="non"> Show the notice</label>
+        <label for="nlab">Label</label>
+        <input type="text" id="nlab" maxlength="40" placeholder="Yellow Line update">
+        <label for="ntxt">Notice</label>
+        <input type="text" id="ntxt" maxlength="140" placeholder="New printable templates are in at the Templates stop.">
+        <label for="nto">Link</label>
+        <select id="nto"><option value="">Next stop on the line</option></select>
+        <div class="npv" id="npv" hidden></div>
+        <div class="hint" style="margin-top:6px">Changing the label, notice or link shows it again to people who hid the old one.</div>
+      </fieldset>
       <div class="row" style="margin-top:14px"><button id="save">Save to GitHub</button><button class="alt" id="revert" type="button">Discard changes</button></div>
       <div class="msg" id="msg" role="status"></div>
       <div class="hint">The map shows saved changes about a minute after the commit.</div>
@@ -138,16 +155,26 @@ function buildList(){
     if(id===cur)b.setAttribute("aria-current","true");
     const l=document.createElement("span");l.textContent=s.n;
     const sm=document.createElement("small");sm.textContent=" "+id;l.appendChild(sm);b.appendChild(l);
-    if(stops[id]&&(stops[id].note||stops[id].img)){const d=document.createElement("i");d.className="dot";d.title="Has edits";b.appendChild(d)}
+    if(stops[id]&&(stops[id].note||stops[id].img||stops[id].notice)){const d=document.createElement("i");d.className="dot";d.title="Has edits";b.appendChild(d)}
     b.onclick=()=>pick(id);box.appendChild(b)});
 }
 $("q").oninput=buildList;
+Object.entries(DATA.stations).sort((a,b)=>a[1].n.localeCompare(b[1].n)).forEach(([id,s])=>{const o=document.createElement("option");o.value=id;o.textContent="Go to "+s.n;$("nto").appendChild(o)});
+function paintNotice(){
+  const t=$("ntxt").value.trim(),l=$("nlab").value.trim()||"Service update",to=$("nto").value,p=$("npv");
+  p.hidden=!t;p.textContent="";if(!t)return;
+  const b=document.createElement("b");b.textContent=l;p.appendChild(b);p.appendChild(document.createTextNode(t+"  "));
+  const u=document.createElement("u");u.textContent=to?"Go to "+DATA.stations[to].n:"Next stop: (next stop on the line)";p.appendChild(u);
+  p.style.opacity=$("non").checked?"1":".5";
+}
+["ntxt","nlab","nto","non"].forEach(k=>{$(k).addEventListener("input",paintNotice);$(k).addEventListener("change",paintNotice)});
 
 function pick(id){
   cur=id;pendingImg=null;removeImg=false;$("file").value="";
   const s=DATA.stations[id],e=stops[id]||{};
   $("empty").hidden=true;$("ed").hidden=false;
   $("note").value=e.note||"";say("msg","");
+  const n=e.notice||{};$("non").checked=!!n.text&&n.on!==false;$("nlab").value=n.label||"";$("ntxt").value=n.text||"";$("nto").value=n.to&&DATA.stations[n.to]?n.to:"";paintNotice();
   paint();buildList();
 }
 function paint(){
@@ -195,7 +222,11 @@ $("save").onclick=async()=>{
       const note=$("note").value.trim();
       if(note)e.note=note;else delete e.note;
       if(newPath)e.img=newPath;else if(removeImg)delete e.img;
-      if(e.note||e.img)stops[id]=e;else delete stops[id];
+      const nt=$("ntxt").value.trim(),nl=$("nlab").value.trim(),nto=$("nto").value,pn=prev.notice||{};
+      if(nt){const same=pn.text===nt&&(pn.label||"")===nl&&(pn.to||"")===nto;
+        e.notice={...(nl?{label:nl}:{}),text:nt,...(nto?{to:nto}:{}),...($("non").checked?{}:{on:false}),t:same&&pn.t?pn.t:Date.now()}}
+      else delete e.notice;
+      if(e.note||e.img||e.notice)stops[id]=e;else delete stops[id];
       const body=JSON.stringify({v:1,stops},null,1)+"\n";
       try{
         const put=await putFile(JSON_PATH,b64(body),"Stop notes: "+s.n,sha);if(put&&put.content&&put.content.sha)sha=put.content.sha;

@@ -18,6 +18,13 @@
   },
   "SMW": {
    "note": "Collectible tag maker for ACEO's and card sized collections"
+  },
+  "create": {
+   "notice": {
+    "label": "Yellow Line update",
+    "text": "New printable templates are in at the Templates stop.",
+    "t": 1796513645471
+   }
   }
  }
 }

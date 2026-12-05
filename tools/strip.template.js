@@ -101,6 +101,29 @@
   function mapHref(id) { return hand(MAP_URL + "?from=" + encodeURIComponent(id)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function a(id, cls) { return '<a class="' + (cls || "") + '" data-to="' + id + '" href="' + esc(hand(S[id].u)) + '">' + esc(S[id].n) + "</a>"; }
+  // ---- service notices: set per stop in editor.html (data/stops.json), shown under that stop's strip ----
+  var NOTES = null, NOTE_HOSTS = [], NKEY = "swt-notice-off";
+  function noticeSeen(id) { try { return JSON.parse(localStorage.getItem(NKEY) || "{}")[id]; } catch (e) { return null; } }
+  function hideNotice(id, t) { try { var o = JSON.parse(localStorage.getItem(NKEY) || "{}"); o[id] = t; localStorage.setItem(NKEY, JSON.stringify(o)); } catch (e) {} }
+  function loadNotices() {
+    if (NOTES || !window.fetch) return;
+    NOTES = {};
+    fetch(MAP_URL + "data/stops.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var s = (j && j.stops) || {}, any = false;
+      Object.keys(s).forEach(function (k) { var n = s[k] && s[k].notice; if (S[k] && n && n.text && n.on !== false) { NOTES[k] = n; any = true; } });
+      if (any) NOTE_HOSTS.forEach(function (el) { if (el._swtShow) el._swtShow(); });
+    }).catch(function () {});
+  }
+  function noticeHTML(id, line, next) {
+    var n = NOTES && NOTES[id];
+    if (!n) return "";
+    var t = String(n.t || n.text);
+    if (noticeSeen(id) === t) return "";
+    var to = n.to && S[n.to] ? n.to : next;
+    var link = to ? '<a class="nlink" data-to="' + to + '" href="' + esc(hand(S[to].u)) + '">' + (to === next ? "Next stop: " : "Go to ") + esc(S[to].n) + ' <span aria-hidden="true">→</span></a>' : "";
+    return '<div class="nt" role="note" data-t="' + esc(t) + '" style="--lc:' + (line ? line.c : "#121314") + '"><span class="nbar"></span><div class="nb"><b class="nlab">' + esc(n.label || "Service update") + '</b><span class="ntx">' + esc(n.text) + "</span>" + link + '</div><button type="button" class="nx" data-nx aria-label="Hide this notice">×</button></div>';
+  }
+
   function dot(l) { return '<i class="ld" style="background:' + l.c + '"></i>'; }
   function lineChip(l) { return '<span class="chip">' + dot(l) + esc(l.n) + "</span>"; }
 
@@ -108,6 +131,13 @@
     ":host{display:block;font-family:Arial,Helvetica,sans-serif;line-height:1.25;margin:0;max-width:none}",
     "*{box-sizing:border-box}",
     ".tk{background:#121314;color:#fff;padding:12px 0 11px;overflow:hidden;width:100%}",".in{max-width:1280px;margin:0 auto;padding:0 22px}",".contained .tk{border-radius:8px}",
+    ".nt{display:flex;align-items:stretch;gap:12px;background:#fff;color:#121314;border:2px solid var(--lc);border-top:0;padding:0 6px 0 0;font-size:14px}",
+    ".contained .nt{border-radius:0 0 8px 8px;margin:0 8px}",
+    ".nbar{flex:none;width:8px;background:var(--lc)}",".nb{flex:1;min-width:0;padding:10px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}",
+    ".nlab{font:700 11px Arial;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}",".ntx{line-height:1.35}",
+    ".nlink{color:#121314;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}",".nlink:focus-visible,.nx:focus-visible{outline:2px solid #121314;outline-offset:2px}",
+    ".nx{flex:none;align-self:flex-start;width:36px;height:36px;margin:4px 0;border:0;background:none;color:#555;font:400 24px/1 Arial;cursor:pointer;border-radius:6px}",".nx:hover{color:#121314;background:#f1f1ee}",
+    ".narrow .nb{flex-direction:column;align-items:flex-start;gap:3px}",
     ".row{display:flex;align-items:center;gap:10px}",
     ".open{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 6px 4px 0;margin:-4px 0;color:inherit;cursor:pointer;font:inherit;text-align:left;border-radius:6px;min-height:34px}",
     ".open:hover .lname,.open:focus-visible .lname{text-decoration:underline;text-underline-offset:3px}",
@@ -294,7 +324,7 @@
     var root = host.shadowRoot || host.attachShadow({ mode: "open" });
     var w = host.clientWidth || 600;
     var narrow = w < 480, wide = w >= 1100;
-    var html = "", msg = "";
+    var html = "", msg = "", nLine = null, nNext = null;
     var here = S[id];
 
     if (p.hub) {
@@ -323,20 +353,25 @@
         (i < n - 1 ? '<span class="tl ed" data-x="' + px(n - 1) + '">' + a(seq[n - 1]) + "</span>" : "") +
         '<span class="tl fo" hidden></span>' + "</div></div>";
       var next = nxt;
+      nLine = m.line; nNext = nxt || null;
+      // A stop with a service notice shows its next-stop link in the notice, so the ticker leaves it out.
+      var hasNote = !!noticeHTML(id, nLine, nNext), parts = [];
+      if (!hasNote) parts.push(next ? "<span>Next stop: " + a(next) + "</span>" : "<span>Last stop on " + (/^the /i.test(m.line.n) ? "" : "the ") + esc(m.line.n) + " line</span>");
+      if (S[id].x) parts.push("<span>Connects to " + S[id].x.map(function (q) { return a(q); }).join(", ") + "</span>");
+      if (p.transfers.length) parts.push("<span>Change here for " + p.transfers.map(function (l) { return "<b>" + esc(l.n) + "</b>"; }).join(", ") + "</span>");
       msg = '<span class="tag">' + (p.transfers.length ? "TRANSFER" : "YOU ARE HERE") + "</span>" +
         (p.transfers.length ? '<span class="chip">' + dot(m.line) + p.transfers.map(dot).join("") + "</span>" : "") +
-        "<b>" + esc(here.n) + "</b><span>\u00b7</span>" +
-        (next ? "<span>Next stop: " + a(next) + "</span>" : "<span>Last stop on " + (/^the /i.test(m.line.n) ? "" : "the ") + esc(m.line.n) + " line</span>") +
-        (S[id].x ? "<span>\u00b7</span><span>Connects to " + S[id].x.map(function (q) { return a(q); }).join(", ") + "</span>" : "") +
-        (p.transfers.length ? "<span>\u00b7</span><span>Change here for " + p.transfers.map(function (l) { return "<b>" + esc(l.n) + "</b>"; }).join(", ") + "</span>" : "");
+        "<b>" + esc(here.n) + "</b>" + parts.map(function (x) { return "<span>\u00b7</span>" + x; }).join("");
     }
     root.innerHTML = "<style>" + CSS + '</style><div class="' + (host.hasAttribute("data-contained") ? "contained " : "") + (host.getAttribute("data-theme") === "light" ? "lt " : "") + '"><div class="tk' + (narrow ? " narrow" : wide ? " wide" : "") + '" role="navigation" aria-label="Station strip"><div class="in">' + html +
-      '<div class="msg"><div class="mqw"><div class="mq"><div class="grp">' + msg + '</div></div></div><a class="priv" data-to="privacy" href="' + esc(hand(MAP_URL + "?privacy=1")) + '">Privacy</a></div></div></div></div>';
+      '<div class="msg"><div class="mqw"><div class="mq"><div class="grp">' + msg + '</div></div></div><a class="priv" data-to="privacy" href="' + esc(hand(MAP_URL + "?privacy=1")) + '">Privacy</a></div></div></div>' + noticeHTML(id, nLine, nNext) + "</div>";
 
     if (!root._swt) {
       root._swt = 1;
       root.addEventListener("click", function (ev) {
         var cur = host._swtId || id;
+        var nx = ev.target && ev.target.closest ? ev.target.closest("[data-nx]") : null;
+        if (nx) { var nt = nx.closest(".nt"); hideNotice(cur, nt.getAttribute("data-t")); render(host, cur); return; }
         var o = ev.target && ev.target.closest ? ev.target.closest("[data-open]") : null;
         if (o) { if (host._openPanel) host._openPanel(); return; }
         var t = ev.target && ev.target.closest ? ev.target.closest("a") : null;
@@ -442,6 +477,8 @@
       window.dispatchEvent(new CustomEvent("swt-sheet", { detail: { open: open } }));
       if (id !== cur) { cur = id; pick = null; track("view", id, ""); }
     }
+    el._swtShow = show;
+    NOTE_HOSTS.push(el);
     show();
     window.addEventListener("hashchange", function () { setOpen(false); });
     window.addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(show, 120); });
@@ -581,6 +618,7 @@
   function start() {
     var els = document.querySelectorAll(".swt-strip");
     for (var k = 0; k < els.length; k++) mount(els[k]);
+    if (els.length) loadNotices();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

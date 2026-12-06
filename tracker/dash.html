@@ -111,6 +111,7 @@ tr.click:hover td,tr.sel td{background:var(--panel2)}
 #login{max-width:420px;margin:60px auto;padding:20px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
 #login input{width:100%;margin:10px 0}
 .tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--rule);border-radius:6px;padding:4px 8px;font-size:12px;z-index:9;display:none}
+.dstk{width:100%;display:flex;flex-direction:column;align-self:flex-end;min-height:1px}.dstk i{display:block;width:100%;min-height:0}
 .note{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:16px;font-size:13px;color:var(--muted)}
 .card .vs{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
 .mapwrap.full{position:fixed;inset:0;height:auto;z-index:30}
@@ -157,19 +158,39 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
   .seg button.cal{flex:0 0 42px}
   .seg+.pnote{margin:-6px 2px 10px;font-size:12px;color:var(--muted)}
   .board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tile{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:9px 11px;cursor:pointer;min-width:0;overflow:hidden}
-  .tile h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+  header{display:none!important}
+  main{padding-top:8px}
+  .seg{margin:0 0 8px}
+  .board{gap:7px!important}
+  .tile{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:8px 10px;cursor:pointer;min-width:0;overflow:hidden;height:104px}
+  .tile.wide{grid-column:1/-1;height:64px}
+  .tile.maptile{height:auto;padding:6px;margin-bottom:7px}
+  .maptile .wm{height:96px!important;border-radius:10px}
+  .maptile .mc{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:5px 4px 0}.maptile .mc b{color:var(--ink)}
+  .tile .here{margin-left:auto;font-size:11px;font-weight:600;color:#9ff0e3;display:flex;align-items:center;gap:4px}.tile .here i{width:7px;height:7px;border-radius:50%;background:var(--live)}
+  .tile .busy{margin-left:auto;font-weight:600;font-size:12px}
+  .tile.wide h3::after,.tile:has(.here) h3::after{display:none}
+  .tile .unit{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .tile .ink{color:var(--ink);font-weight:700}
+  .tile .sm.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+  .tile .sm .vs,.tile .unit .vs{display:inline;font-size:inherit;font-family:inherit;margin:0}
+  .tile .stk{display:flex;align-items:flex-end;gap:1.5px;margin-top:3px}.tile .stk div{flex:1;display:flex;flex-direction:column-reverse;height:100%}.tile .stk i{display:block;width:100%}
+  .tile .lgd{display:flex;justify-content:space-between;font-size:11px;color:#cfcdc6;margin-top:3px;white-space:nowrap}
+  .tile .nvr{display:flex;align-items:center;gap:10px;margin-top:4px}.tile .nvr svg{width:50px;height:50px;flex:none}
+  .tile .pvt b{font-size:20px}
+  .tile h3{margin:0 0 3px;font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
   .tile h3 .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#000;font-weight:800;flex:none}
   .tile h3::after{content:"›";margin-left:auto;font-size:18px;line-height:10px;color:#555}
-  .tile .big{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .tile .big{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
   .tile .vs{margin-top:0}
-  .tile .spk{display:flex;align-items:flex-end;gap:2px;height:24px;margin-top:5px}
+  .tile .spk{display:flex;align-items:flex-end;gap:1.5px;height:20px;margin-top:4px}
+  .tile.wide .spk{height:30px}
   .tile .spk i{flex:1;border-radius:2px 2px 0 0;min-height:0}
-  .tile .rw{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:1px 0}
+  .tile .rw{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:1px 0}
   .tile .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tile .ln{font-size:12px;display:flex;justify-content:space-between;gap:6px}
+  .tile .ln{font-size:11px;display:flex;justify-content:space-between;gap:6px}
   .tile .ln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tile .lb{height:5px;border-radius:3px;background:var(--panel2);margin:2px 0 4px;overflow:hidden}.tile .lb i{display:block;height:100%}
+  .tile .lb{height:4px;border-radius:3px;background:var(--panel2);margin:1px 0 3px;overflow:hidden}.tile .lb i{display:block;height:100%}
   .tile .wm{width:100%;height:50px;border-radius:8px;background:#d6d1c6;display:block}
   .tile .sm{font-size:12px;color:var(--muted)}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(27,27,25,.96);border-top:1px solid var(--rule);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;backdrop-filter:blur(10px)}
@@ -376,7 +397,7 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
   function cards() {
     var t = SUM.totals, dlT = DL && !DL.error ? sum(DL.bySheet) : null, P = SUM.prev, part = P && P.daysCovered < P.days ? " (" + P.daysCovered + " of " + P.days + " days saved)" : "";
     var pv = function (k) { return P ? P[k] : null; };
-    var c = [["Riders", t.riders, delta(t.riders, pv("riders"), part)], ["New riders", t.newRiders], ["Returning", t.returningRiders], ["Trips", t.sessions, delta(t.sessions, pv("sessions"), part)], ["Stop visits", t.visits, delta(t.visits, pv("visits"), part)], ["Avg trip (min)", t.avgTripMin], ["Moves between stops", t.moves], ["Moves using S.We.T.A.", t.assistedMoves + ' <em class="muted">' + pct(t.assistedMoves, t.moves) + "</em>"], ["S.We.T.A. clicks", t.clicks, delta(t.clicks, pv("clicks"), part)]];
+    var c = [["Visitors (people)", t.riders, delta(t.riders, pv("riders"), part)], ["New visitors", t.newRiders], ["Returning", t.returningRiders], ["Trips", t.sessions, delta(t.sessions, pv("sessions"), part)], ["Page views", t.visits, delta(t.visits, pv("visits"), part)], ["Avg trip (min)", t.avgTripMin], ["Moves between stops", t.moves], ["Moves using S.We.T.A.", t.assistedMoves + ' <em class="muted">' + pct(t.assistedMoves, t.moves) + "</em>"], ["S.We.T.A. clicks", t.clicks, delta(t.clicks, pv("clicks"), part)]];
     if (dlT != null) c.push(["Downloads", dlT, DL.unit === "hour" && !DL.hourly ? "" : delta(dlT, DL.prev)]);
     return yearNote() + '<div class="cards">' + c.map(function (x) { return '<div class="card"><b>' + (typeof x[1] === "number" ? num(x[1]) : x[1]) + "</b><span>" + x[0] + "</span>" + (x[2] || "") + "</div>"; }).join("") + "</div>";
   }
@@ -569,11 +590,12 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
   function pick(id) { SEL = id; paintMap(); sidePanel(); [].forEach.call(document.querySelectorAll("tr[data-s]"), function (x) { x.classList.toggle("sel", x.dataset.s === id); }); if (id && isPhone()) { var sd = $("#side"); if (sd) sd.scrollIntoView({ behavior: "smooth", block: "start" }); } }
 
   // ---------- live ----------
-  var LIVE = { since: Date.now() - 10 * 60e3, timer: null, first: true };
+  var LIVE = { since: Date.now() - 10 * 60e3, timer: null, first: true, n: 0 };
   function startLive() { if (LIVE.timer) return; poll(); LIVE.timer = setInterval(function () { if (!document.hidden) poll(); }, 20000); }
   function poll() {
     getJ("/api/live?since=" + LIVE.since).then(function (d) {
       $("#liveTag").classList.add("on"); $("#liveTag span").textContent = d.active + " riding now";
+      LIVE.n = d.active; [].forEach.call(document.querySelectorAll(".livecount"), function (x) { x.textContent = d.active; });
       var a = $("#act"); if (a) a.textContent = d.active + " in the last 5 min";
       if (!d.events.length) return;
       LIVE.since = d.events[d.events.length - 1].ts;
@@ -637,16 +659,16 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
   document.addEventListener("click", function (e) { var b = e.target.closest(".showall"); if (!b || b.classList.contains("whoall")) return; var w = b.closest(".rkw"), on = w.classList.toggle("open"); b.textContent = on ? "Show fewer" : "Show all " + b.dataset.n; });
   // Visits, riders and downloads per hour (24 hours), per day (7 and 30 days) or per week (1 year).
   function trendChart() {
-    var S = SUM.series || [], dl = (DL && !DL.error && DL.series) || {};
+    var S = SUM.series || [], dl = (DL && !DL.error && DL.series) || {}; var SBY = (DL && !DL.error && DL.seriesBy) || {};
     if (!S.length) return "";
     var mx = Math.max.apply(null, S.map(function (b) { return Math.max(b.visits, b.riders, dl[b.k] || 0); }).concat([1]));
     var every = Math.ceil(S.length / (isPhone() ? 6 : 12));
     var head = { hour: "Per hour (Pacific)", week: "Per week", month: "Per month" }[UNIT()] || "Per day (Pacific)";
     var tot = function (k) { return S.reduce(function (a, b) { return a + b[k]; }, 0); };
     var peak = S.reduce(function (a, b) { return b.visits > a.visits ? b : a; }, S[0]);
-    return '<div class="box"><h2>' + head + '<span class="sp"></span><span class="keys"><span><b style="background:var(--accent)"></b>Stop visits</span><span><b style="background:#31688e"></b>Riders</span><span><b style="background:#35b779"></b>Downloads</span></span></h2><div class="pad"><div class="cols" style="height:130px;gap:2px">' +
-      S.map(function (b, i) { var w = dl[b.k] || 0; return '<div title="' + esc(keyLong(b.k)) + ": " + num(b.visits) + " visits, " + num(b.riders) + " riders, " + num(w) + ' downloads"><div style="display:flex;flex-direction:row;align-items:flex-end;justify-content:center;gap:1px;width:100%;flex:1;height:auto"><i style="height:' + 100 * b.visits / mx + '%"></i><i style="height:' + 100 * b.riders / mx + '%;background:#31688e"></i><i style="height:' + 100 * w / mx + '%;background:#35b779"></i></div><span>' + (i % every ? "&nbsp;" : esc(keyLbl(b.k))) + "</span></div>"; }).join("") +
-      '</div><div class="muted" style="font-size:12px;margin-top:6px">' + num(tot("visits")) + " visits · busiest " + UNITNAME() + ": " + esc(keyLong(peak.k)) + " (" + num(peak.visits) + ")" + (UNIT() === "hour" && DL && DL.hourly === false ? " · hourly downloads start once the sheet scripts are updated" : "") + "</div></div></div>";
+    return '<div class="box"><h2>' + head + '<span class="sp"></span><span class="keys"><span><b style="background:#9a988f"></b>Page views</span><span><b style="background:#31688e"></b>Visitors</span><span><b style="background:#f2b134"></b>Beach-Tags</span><span><b style="background:#4a9be8"></b>TCN</span></span></h2><div class="pad"><div class="cols" style="height:130px;gap:2px">' +
+      S.map(function (b, i) { var w = dl[b.k] || 0; return '<div title="' + esc(keyLong(b.k)) + ": " + num(b.visits) + " page views, " + num(b.riders) + " visitors, " + num(w) + ' downloads"><div style="display:flex;flex-direction:row;align-items:flex-end;justify-content:center;gap:1px;width:100%;flex:1;height:auto"><i style="height:' + 100 * b.visits / mx + '%;background:#9a988f"></i><i style="height:' + 100 * b.riders / mx + '%;background:#31688e"></i><span class="dstk" style="height:' + 100 * w / mx + '%"><i style="flex:' + ((SBY.tcn || {})[b.k] || 0) + ';background:#4a9be8"></i><i style="flex:' + ((SBY.tags || {})[b.k] || 0) + ';background:#f2b134"></i></span></div><span>' + (i % every ? "&nbsp;" : esc(keyLbl(b.k))) + "</span></div>"; }).join("") +
+      '</div><div class="muted" style="font-size:12px;margin-top:6px">' + num(tot("visits")) + " page views · busiest " + UNITNAME() + ": " + esc(keyLong(peak.k)) + " (" + num(peak.visits) + ")" + (UNIT() === "hour" && DL && DL.hourly === false ? " · hourly downloads start once the sheet scripts are updated" : "") + "</div></div></div>";
   }
 
   // ---------- phone: board of tiles, sheets, tab bar ----------
@@ -661,34 +683,40 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
   }
   function tabbarHtml() { var cur = PT.some(function (t) { return t[0] === PTAB; }) ? PTAB : "more"; return PT.map(function (t) { return '<button data-pt="' + t[0] + '" class="' + (cur === t[0] ? "on" : "") + '"><b>' + t[1] + "</b>" + t[2] + "</button>"; }).join(""); }
   function spark(vals, color) { var mx = Math.max.apply(null, vals.concat([1])); return '<div class="spk">' + vals.map(function (v) { return '<i style="height:' + (v ? Math.max(6, 100 * v / mx) : 0) + "%;background:" + color + '"></i>'; }).join("") + "</div>"; }
+  // Stacked bars: Beach-Tags (amber) under TCN (blue), one bar per hour, day or week.
+  var DLC = { tags: "#f2b134", tcn: "#4a9be8" };
+  function stackSpark(keys, sb, h) {
+    var a = (sb && sb.tags) || {}, b = (sb && sb.tcn) || {}, mx = Math.max.apply(null, keys.map(function (k) { return (a[k] || 0) + (b[k] || 0); }).concat([1]));
+    return '<div class="stk" style="height:' + (h || 24) + 'px">' + keys.map(function (k) { var x = a[k] || 0, y = b[k] || 0; return '<div title="' + esc(keyLong(k)) + ": " + x + " Beach-Tags, " + y + ' TCN"><i style="height:' + 100 * x / mx + "%;background:" + DLC.tags + '"></i><i style="height:' + 100 * y / mx + "%;background:" + DLC.tcn + '"></i></div>'; }).join("") + "</div>";
+  }
   function boardHtml() {
-    var t = SUM.totals, P = SUM.prev, S = SUM.series || [], dl = (DL && !DL.error && DL.series) || {}, dlT = DL && !DL.error ? sum(DL.bySheet) : null;
+    var t = SUM.totals, P = SUM.prev, S = SUM.series || [], dlT = DL && !DL.error ? sum(DL.bySheet) : null, bs = (DL && DL.bySheet) || {};
     var so = SUM.sources || {}, refs = sortObj(so.refs), rt = sum(so.refs) || 1;
-    var c = (SUM.geo || {}).countries || {}, ca = sortObj(c), ct = sum(c) || 1;
+    var c = (SUM.geo || {}).countries || {}, ca = sortObj(c);
     var L = META.lines.filter(function (l) { return !l.dash; }).map(function (l) { return { l: l, v: (SUM.lines[l.id] || {}).visits || 0 }; }).sort(function (a, b) { return b.v - a.v; }), lt = L.reduce(function (a, x) { return a + x.v; }, 0) || 1;
     var nr = t.newRiders || 0, rr = t.returningRiders || 0, np = nr + rr ? Math.round(100 * nr / (nr + rr)) : 0;
     var hrs = ((SUM.time || {}).hours) || [], hi = hrs.indexOf(Math.max.apply(null, hrs.concat([0])));
-    var b = SUM.bots, BK = { ai: "AI crawlers", search: "search engines", seo: "SEO crawlers", preview: "link previews", seo_ai: "SEO and AI crawlers", tool: "automated tools", other: "other bots" }, bk = b ? sortObj(b.kinds)[0] : null;
-    var aiN = sum((SUM.sources || {}).aiFrom || {}), aiC = b && b.kinds ? (b.kinds.ai || 0) : 0;
-    var tile = function (sheet, ic, col, title, body) { return '<div class="tile" data-sheet="' + sheet + '"><h3><span class="ic" style="background:' + col + '">' + ic + "</span>" + title + "</h3>" + body + "</div>"; };
-    return '<div class="board">' +
-      tile("overview", "R", "#f2b134", "Riders", '<div class="big">' + num(t.riders) + "</div>" + (P ? delta(t.riders, P.riders) : "") + spark(S.map(function (x) { return x.riders; }), "#f2b134")) +
-      tile("downloads", "↓", "#30d158", "Downloads", dlT == null ? '<div class="sm">Sheets not loaded</div>' : '<div class="big">' + num(dlT) + "</div>" + (DL.prev != null ? delta(dlT, DL.prev) : "") + spark((SUM.keys || []).map(function (k) { return dl[k] || 0; }), "#30d158")) +
-      tile("places", "⌖", "#86c58a", "Places", '<svg class="wm" id="wmini" viewBox="0 0 160 82"></svg>' + (ca.length ? '<div class="rw"><span>' + flag(ca[0][0]) + " " + esc(regionName(ca[0][0])) + "</span><b>" + pct(ca[0][1], ct) + '</b></div><div class="sm">' + ca.length + " countries</div>" : '<div class="sm">No locations yet</div>')) +
-      tile("sources", "↗", "#0a84ff", "Sources", refs.slice(0, 4).map(function (x) { return '<div class="rw"><span>' + (x[0] === "direct" ? "Direct" : esc(x[0].replace(/^www\./, ""))) + "</span><b>" + pct(x[1], rt) + "</b></div>"; }).join("") + (refs.length > 4 ? '<div class="sm">+' + (refs.length - 4) + " more</div>" : "")) +
+    var b = SUM.bots;
+    var tile = function (sheet, ic, col, title, body, cls, extra) { return '<div class="tile' + (cls ? " " + cls : "") + '" data-sheet="' + sheet + '"><h3><span class="ic" style="background:' + col + '">' + ic + "</span>" + title + (extra || "") + "</h3>" + body + "</div>"; };
+    return '<div class="tile maptile" data-sheet="places"><svg class="wm" id="wmini" viewBox="0 0 360 96"></svg><div class="mc"><b>' + (ca.length ? ca.length + (ca.length === 1 ? " country" : " countries") : "No locations yet") + "</b><span>› Places</span></div></div>" +
+      '<div class="board">' +
+      tile("overview", "V", "#f2b134", "Visitors", '<div class="big">' + num(t.riders) + ' <span class="unit">people</span></div><div class="sm one">' + (P ? delta(t.riders, P.riders) + " · " : "") + '<b class="ink">' + num(t.visits || 0) + " page views</b></div>" + spark(S.map(function (x) { return x.riders; }), "#f2b134"), "", '<span class="here"><i></i><span class="livecount">' + LIVE.n + "</span> here now</span>") +
+      tile("downloads", "↓", "#30d158", "Downloads", dlT == null ? '<div class="sm">Sheets not loaded</div>' : '<div class="big">' + num(dlT) + ' <span class="unit">' + (DL.prev != null ? delta(dlT, DL.prev) : "") + "</span></div>" + stackSpark(SUM.keys || [], DL.seriesBy, 22) + '<div class="lgd"><span><b style="color:' + DLC.tags + '">■</b> Beach-Tags ' + num(bs.tags || 0) + '</span><span><b style="color:' + DLC.tcn + '">■</b> TCN ' + num(bs.tcn || 0) + "</span></div>") +
+      tile("sources", "↗", "#0a84ff", "Sources", refs.slice(0, 3).map(function (x) { return '<div class="rw"><span>' + (x[0] === "direct" ? "Direct" : esc(x[0].replace(/^www\./, ""))) + "</span><b>" + pct(x[1], rt) + "</b></div>"; }).join("") + (refs.length > 3 ? '<div class="sm">+' + (refs.length - 3) + " more</div>" : "")) +
       tile("lines", "⇄", "#bf5af2", "Lines", L.slice(0, 3).map(function (x) { return '<div class="ln"><span>' + esc(x.l.n) + "</span><b>" + pct(x.v, lt) + '</b></div><div class="lb"><i style="width:' + 100 * x.v / lt + "%;background:" + x.l.c + '"></i></div>'; }).join("")) +
-      tile("sources", "◐", "#64d2ff", "New vs returning", '<svg viewBox="0 0 36 36" style="width:46px;height:46px;display:block;margin:2px 0 4px"><circle cx="18" cy="18" r="15" fill="none" stroke="#252522" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="' + (94.25 * np / 100) + ' 95" transform="rotate(-90 18 18)"/></svg><div class="sm"><b style="color:#30d158">' + np + "% new</b> · " + (100 - np) + "% back</div>") +
-      tile("places", "◷", "#ff9f0a", "Time of day", spark(hrs, "#ff9f0a") + '<div class="sm">' + (sum(hrs) ? "Busiest " + hName(hi) + "–" + hName((hi + 1) % 24) : "No visits yet") + "</div>") +
-      tile("bots", "⚙", "#8e8e93", "Bots & AI", b ? '<div class="pvt"><div><b class="pn">' + num(t.visits || 0) + '</b><span>people</span></div><div><b class="bn">' + num(b.total) + '</b><span>bots</span></div></div>' + splitBar(t.visits || 0, b.total, 7) + '<div class="sm">' + (b.detail && b.detail.who && b.detail.who.length ? "mostly " + esc(b.detail.who[0].name) : "bot visits") + "</div>" : '<div class="sm">Not counted yet</div>') +
+      tile("sources", "◐", "#64d2ff", "New vs returning", '<div class="nvr"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#252522" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="' + (94.25 * np / 100) + ' 95" transform="rotate(-90 18 18)"/></svg><div class="sm"><b style="color:#30d158;font-size:14px">' + np + "% new</b><br>" + (100 - np) + "% back</div></div>") +
+      tile("bots", "⚙", "#8e8e93", "Page views", b ? '<div class="pvt"><div><b class="pn">' + num(t.visits || 0) + '</b><span>by people</span></div><div><b class="bn">' + num(b.total) + '</b><span>by bots</span></div></div>' + splitBar(t.visits || 0, b.total, 6) + '<div class="sm">' + (b.detail && b.detail.who && b.detail.who.length ? "mostly " + esc(b.detail.who[0].name) : "bot page views") + "</div>" : '<div class="sm">Bots not counted yet</div>') +
+      tile("places", "◷", "#ff9f0a", "Time of day", spark(hrs, "#ff9f0a"), "wide", '<span class="busy">' + (sum(hrs) ? "Busiest " + hName(hi) + "–" + hName((hi + 1) % 24) : "No visits yet") + "</span>") +
       "</div>";
   }
+
   function miniWorld() {
     world().then(function (topo) {
       var el = $("#wmini"); if (!el || !window.d3) return;
       var feats = topojson.feature(topo, topo.objects.countries).features.filter(function (f) { return f.id !== "010"; });
       var c = (SUM.geo || {}).countries || {}, byNum = {}; Object.keys(c).forEach(function (k) { if (ISO[k]) byNum[ISO[k]] = k; });
-      var path = d3.geoPath(d3.geoNaturalEarth1().fitSize([160, 82], { type: "FeatureCollection", features: feats }));
-      d3.select(el).selectAll("path").data(feats).enter().append("path").attr("d", path).attr("fill", function (f) { var a = byNum[f.id]; return a ? stepColor(c[a]) : LANDC; }).attr("stroke", EDGEC).attr("stroke-width", .2);
+      var path = d3.geoPath(d3.geoNaturalEarth1().fitSize([360, 96], { type: "FeatureCollection", features: feats }));
+      d3.select(el).selectAll("path").data(feats).enter().append("path").attr("d", path).attr("fill", function (f) { var a = byNum[f.id]; return a ? stepColor(c[a]) : LANDC; }).attr("stroke", EDGEC).attr("stroke-width", .25);
     }).catch(function () {});
   }
   function moreHtml() { return '<div class="more-list">' + MORE.map(function (x) { return '<button data-go="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '</div><div class="more-list" style="margin-top:16px"><button data-act="refresh">Refresh now</button>' + (KEPT() ? '<button data-act="forget">Forget this phone</button>' : "") + "</div>"; }
@@ -841,16 +869,16 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
     var d = b.detail, P = SUM.prev, people = t.visits || 0, bots = b.total || 0;
     var share = people + bots ? Math.round(100 * bots / (people + bots)) : 0;
     var pShare = P && (P.visits || b.prev) ? Math.round(100 * (b.prev || 0) / ((P.visits || 0) + (b.prev || 0))) : null;
-    var out = '<div class="box"><h2>People vs. bots<span class="sp"></span><span class="muted">visits</span></h2><div class="pad">' +
-      '<div class="pvn"><div><b class="pn">' + num(people) + '</b><span>people</span></div><div style="text-align:right"><b class="bn">' + num(bots) + "</b><span>bots</span></div></div>" + splitBar(people, bots) +
-      '<div class="muted" style="font-size:13px;margin-top:8px;color:var(--ink)">Bots were <b>' + share + "%</b> of visits." + (pShare != null ? ' <span class="muted">Period before: ' + pShare + "%.</span>" : "") + "</div></div></div>";
+    var out = '<div class="box"><h2>Page views: people vs. bots</h2><div class="pad">' +
+      '<div class="pvn"><div><b class="pn">' + num(people) + '</b><span>by people</span></div><div style="text-align:right"><b class="bn">' + num(bots) + "</b><span>by bots</span></div></div>" + splitBar(people, bots) +
+      '<div class="muted" style="font-size:13px;margin-top:8px;color:var(--ink)">Bots made <b>' + share + "%</b> of page views." + (pShare != null ? ' <span class="muted">Period before: ' + pShare + "%.</span>" : "") + "</div></div></div>";
     // by site: people visits next to bot visits
     var ph = (SUM.sources || {}).hosts || {}, bh = (d && d.hosts) || {}, sites = {};
     Object.keys(ph).concat(Object.keys(bh)).forEach(function (h) { if (h && h !== "(unknown site)") sites[siteName(h)] = sites[siteName(h)] || [0, 0]; });
     Object.keys(ph).forEach(function (h) { if (sites[siteName(h)]) sites[siteName(h)][0] += ph[h]; });
     Object.keys(bh).forEach(function (h) { if (sites[siteName(h)]) sites[siteName(h)][1] += bh[h]; });
     var sr = Object.keys(sites).map(function (k) { return [k, sites[k][0], sites[k][1]]; }).sort(function (x, y) { return (y[1] + y[2]) - (x[1] + x[2]); });
-    out += '<div class="box"><h2>By site</h2>' + (sr.length ? sr.map(function (r) { return '<div class="srow"><div class="srt"><span>' + esc(r[0]) + '</span><span class="muted">' + num(r[1]) + (r[1] === 1 ? " person" : " people") + " · " + num(r[2]) + (r[2] === 1 ? " bot" : " bots") + "</span></div>" + splitBar(r[1], r[2], 8) + "</div>"; }).join("") +
+    out += '<div class="box"><h2>By site</h2>' + (sr.length ? sr.map(function (r) { return '<div class="srow"><div class="srt"><span>' + esc(r[0]) + '</span><span class="muted">' + num(r[1]) + " by people · " + num(r[2]) + " by bots" + "</span></div>" + splitBar(r[1], r[2], 8) + "</div>"; }).join("") +
       '<div class="pad" style="padding-top:8px"><span class="lg"><i class="pp"></i>people</span><span class="lg"><i class="bb"></i>bots</span></div>' : '<div class="empty">No visits yet.</div>') +
       (d && d.n < bots ? '<p class="muted" style="font-size:12px;margin:0 12px 12px">' + num(bots - d.n) + " bot visits from before Nov 24 have no site recorded.</p>" : "") + "</div>";
     // who the bots were

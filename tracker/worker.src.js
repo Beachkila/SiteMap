@@ -402,7 +402,7 @@ async function sheets(env, force) {
 // The sheet scripts key days (and the last 72 hours) by Pacific time.
 function downloads(sh, R) {
   let earliest = null;
-  const res = { stops: {}, trend: {}, series: {}, prev: 0, bySheet: {}, byKind: {}, tz: {}, colors: {}, formats: {}, actions: {}, users: 0, fetched: {}, unit: R.unit, hourly: true };
+  const res = { stops: {}, trend: {}, series: {}, seriesBy: { tags: {}, tcn: {} }, prev: 0, bySheet: {}, byKind: {}, tz: {}, colors: {}, formats: {}, actions: {}, users: 0, fetched: {}, unit: R.unit, hourly: true };
   const hKeys = new Set(R.keys || []), hFirst = (R.keys || [])[0], hPrev = ptHour(R.prevSince);
   // the sheets only send hours for the last 72 hours
   const hoursOk = R.unit === "hour" && R.since >= Date.now() - 70 * 3600e3;
@@ -417,7 +417,7 @@ function downloads(sh, R) {
     for (const [d, v] of Object.entries(src)) {
       if (inPrev(d)) { res.prev += v.total || 0; continue; }
       if (!inNow(d)) continue;
-      inc(res.bySheet, name, v.total || 0); inc(res.trend, d, v.total || 0); inc(res.series, bucket(d), v.total || 0);
+      inc(res.bySheet, name, v.total || 0); inc(res.trend, d, v.total || 0); inc(res.series, bucket(d), v.total || 0); inc(res.seriesBy[name], bucket(d), v.total || 0);
       for (const [k, n] of Object.entries(v.by || {})) { inc(res.byKind, k, n); const stop = (DL_STOP[name] || {})[k]; if (stop) inc(res.stops, stop, n); }
       for (const [k, n] of Object.entries(v.tz || {})) inc(res.tz, k, n);
       for (const [k, n] of Object.entries(v.color || {})) inc(res.colors, k, n);

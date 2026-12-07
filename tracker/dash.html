@@ -165,7 +165,7 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
   .tile{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:8px 10px;cursor:pointer;min-width:0;overflow:hidden;height:104px}
   .tile.wide{grid-column:1/-1;height:64px}
   .tile.maptile{height:auto;padding:6px;margin-bottom:7px}
-  .maptile .wm{height:96px!important;border-radius:10px}
+  .tile.maptile .wm{height:96px;border-radius:10px}
   .maptile .mc{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:5px 4px 0}.maptile .mc b{color:var(--ink)}
   .tile .here{margin-left:auto;font-size:11px;font-weight:600;color:#9ff0e3;display:flex;align-items:center;gap:4px}.tile .here i{width:7px;height:7px;border-radius:50%;background:var(--live)}
   .tile .busy{margin-left:auto;font-weight:600;font-size:12px}
@@ -176,8 +176,10 @@ details.opts summary{padding:8px 12px;cursor:pointer;color:var(--muted);font-siz
   .tile .sm .vs,.tile .unit .vs{display:inline;font-size:inherit;font-family:inherit;margin:0}
   .tile .stk{display:flex;align-items:flex-end;gap:1.5px;margin-top:3px}.tile .stk div{flex:1;display:flex;flex-direction:column-reverse;height:100%}.tile .stk i{display:block;width:100%}
   .tile .lgd{display:flex;justify-content:space-between;font-size:11px;color:#cfcdc6;margin-top:3px;white-space:nowrap}
-  .tile .nvr{display:flex;align-items:center;gap:10px;margin-top:4px}.tile .nvr svg{width:50px;height:50px;flex:none}
-  .tile .pvt b{font-size:20px}
+  .tile .nvr{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}.tile .nvr svg{width:50px;height:50px;flex:none}
+  .tile .pvt{justify-content:space-between}.tile .pvt div:last-child{text-align:right}
+  .tile .pvt b{font-size:22px}
+  .tile:has(.busy) h3::after,.tile:has(.here) h3::after{display:none}
   .tile h3{margin:0 0 3px;font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
   .tile h3 .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#000;font-weight:800;flex:none}
   .tile h3::after{content:"›";margin-left:auto;font-size:18px;line-height:10px;color:#555}
@@ -702,20 +704,31 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
       '<div class="board">' +
       tile("overview", "V", "#f2b134", "Visitors", '<div class="big">' + num(t.riders) + ' <span class="unit">people</span></div><div class="sm one">' + (P ? delta(t.riders, P.riders) + " · " : "") + '<b class="ink">' + num(t.visits || 0) + " page views</b></div>" + spark(S.map(function (x) { return x.riders; }), "#f2b134"), "", '<span class="here"><i></i><span class="livecount">' + LIVE.n + "</span> here now</span>") +
       tile("downloads", "↓", "#30d158", "Downloads", dlT == null ? '<div class="sm">Sheets not loaded</div>' : '<div class="big">' + num(dlT) + ' <span class="unit">' + (DL.prev != null ? delta(dlT, DL.prev) : "") + "</span></div>" + stackSpark(SUM.keys || [], DL.seriesBy, 22) + '<div class="lgd"><span><b style="color:' + DLC.tags + '">■</b> Beach-Tags ' + num(bs.tags || 0) + '</span><span><b style="color:' + DLC.tcn + '">■</b> TCN ' + num(bs.tcn || 0) + "</span></div>") +
-      tile("sources", "↗", "#0a84ff", "Sources", refs.slice(0, 3).map(function (x) { return '<div class="rw"><span>' + (x[0] === "direct" ? "Direct" : esc(x[0].replace(/^www\./, ""))) + "</span><b>" + pct(x[1], rt) + "</b></div>"; }).join("") + (refs.length > 3 ? '<div class="sm">+' + (refs.length - 3) + " more</div>" : "")) +
+      tile("sources", "↗", "#0a84ff", "Sources", refs.slice(0, 3).map(function (x) { return '<div class="rw"><span>' + (x[0] === "direct" ? "Direct" : esc(x[0].replace(/^www\./, ""))) + "</span><b>" + pct(x[1], rt) + "</b></div>"; }).join(""), "", refs.length > 3 ? '<span class="busy">+' + (refs.length - 3) + " more</span>" : "") +
       tile("lines", "⇄", "#bf5af2", "Lines", L.slice(0, 3).map(function (x) { return '<div class="ln"><span>' + esc(x.l.n) + "</span><b>" + pct(x.v, lt) + '</b></div><div class="lb"><i style="width:' + 100 * x.v / lt + "%;background:" + x.l.c + '"></i></div>'; }).join("")) +
-      tile("sources", "◐", "#64d2ff", "New vs returning", '<div class="nvr"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#252522" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="' + (94.25 * np / 100) + ' 95" transform="rotate(-90 18 18)"/></svg><div class="sm"><b style="color:#30d158;font-size:14px">' + np + "% new</b><br>" + (100 - np) + "% back</div></div>") +
+      tile("sources", "◐", "#64d2ff", "New vs returning", '<div class="nvr"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#252522" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="' + (94.25 * np / 100) + ' 95" transform="rotate(-90 18 18)"/></svg><div class="sm"><b style="color:#30d158;font-size:14px">' + np + "% new</b><br>" + (100 - np) + "% returning</div></div>") +
       tile("bots", "⚙", "#8e8e93", "Page views", b ? '<div class="pvt"><div><b class="pn">' + num(t.visits || 0) + '</b><span>by people</span></div><div><b class="bn">' + num(b.total) + '</b><span>by bots</span></div></div>' + splitBar(t.visits || 0, b.total, 6) + '<div class="sm">' + (b.detail && b.detail.who && b.detail.who.length ? "mostly " + esc(b.detail.who[0].name) : "bot page views") + "</div>" : '<div class="sm">Bots not counted yet</div>') +
       tile("places", "◷", "#ff9f0a", "Time of day", spark(hrs, "#ff9f0a"), "wide", '<span class="busy">' + (sum(hrs) ? "Busiest " + hName(hi) + "–" + hName((hi + 1) % 24) : "No visits yet") + "</span>") +
       "</div>";
   }
 
+  // The board's map takes whatever height is left between the last tile and the tab bar, so the board fills the screen.
+  function fitMapTile() {
+    var svg = $("#wmini"), last = document.querySelector(".board .tile.wide"), bar = $("#tabbar");
+    if (!svg || !last || !bar) return;
+    var base = 96, spare = Math.floor(bar.getBoundingClientRect().top - last.getBoundingClientRect().bottom - 10);
+    var h = Math.max(base, Math.min(base + spare, 260)), w = svg.getBoundingClientRect().width || 360;
+    svg.style.height = h + "px";
+    svg.setAttribute("viewBox", "0 0 360 " + Math.round(360 * h / w));
+  }
+  var fitTimer; window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (isPhone() && PTAB === "board" && !SHEET) draw(); }, 250); });
   function miniWorld() {
     world().then(function (topo) {
       var el = $("#wmini"); if (!el || !window.d3) return;
       var feats = topojson.feature(topo, topo.objects.countries).features.filter(function (f) { return f.id !== "010"; });
       var c = (SUM.geo || {}).countries || {}, byNum = {}; Object.keys(c).forEach(function (k) { if (ISO[k]) byNum[ISO[k]] = k; });
-      var path = d3.geoPath(d3.geoNaturalEarth1().fitSize([360, 96], { type: "FeatureCollection", features: feats }));
+      var vb = (el.getAttribute("viewBox") || "0 0 360 96").split(" ").map(Number);
+      var path = d3.geoPath(d3.geoNaturalEarth1().fitExtent([[2, 2], [vb[2] - 2, vb[3] - 2]], { type: "FeatureCollection", features: feats }));
       d3.select(el).selectAll("path").data(feats).enter().append("path").attr("d", path).attr("fill", function (f) { var a = byNum[f.id]; return a ? stepColor(c[a]) : LANDC; }).attr("stroke", EDGEC).attr("stroke-width", .25);
     }).catch(function () {});
   }
@@ -757,7 +770,7 @@ details.tech summary{padding:12px;cursor:pointer;color:var(--muted);font-size:13
   function drawPhone(m) {
     $("#tabbar").innerHTML = tabbarHtml();
     var head = segHtml();
-    if (PTAB === "board") { m.innerHTML = head + yearNote() + boardHtml(); miniWorld(); }
+    if (PTAB === "board") { m.innerHTML = head + yearNote() + boardHtml(); fitMapTile(); miniWorld(); }
     else if (PTAB === "more") m.innerHTML = head + moreHtml();
     else if (PTAB === "map") {
       m.innerHTML = head + topStations() + '<div class="box" id="side"></div>' + mapBox();

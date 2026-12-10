@@ -67,6 +67,9 @@
   },
   "bp-droneaware-node": {
    "note": "(WIP)"
+  },
+  "n_enl": {
+   "note": "Seamless negative enlarger."
   }
  }
 }

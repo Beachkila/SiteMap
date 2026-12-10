@@ -91,6 +91,9 @@
   },
   "bp-ink-drawer": {
    "note": "(WIP) direct drawing to an E-ink diplay"
+  },
+  "ui": {
+   "note": "User Interfaces for digital projects"
   }
  }
 }

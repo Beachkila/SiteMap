@@ -49,6 +49,9 @@
   },
   "n_cmyk": {
    "note": "CMYK Separation tool."
+  },
+  "cmyk": {
+   "note": "CMYK separation for Solarfast UV applications"
   }
  }
 }

@@ -100,6 +100,9 @@
   },
   "n_learn": {
    "note": "Learn the Cyanotype process"
+  },
+  "light": {
+   "note": "Why Cyanotype requires an Ultraviolet light source"
   }
  }
 }

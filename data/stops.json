@@ -40,6 +40,9 @@
   },
   "bp-beelab": {
    "note": "Object Detection and Segmentation training on bee wings. ( Private work)"
+  },
+  "blackbox": {
+   "note": "Kali Linux Pen testing box smaller than mouse."
   }
  }
 }

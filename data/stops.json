@@ -199,6 +199,9 @@
   },
   "n_forecast": {
    "note": "7 Day UV forecast"
+  },
+  "whatis": {
+   "note": "Beach-Tag introduction"
   }
  }
 }

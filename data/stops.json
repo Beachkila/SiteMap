@@ -127,6 +127,9 @@
   },
   "planes": {
    "note": "ADSB flight tracking overlay on live webcam"
+  },
+  "templates": {
+   "note": "Downloadable template for home printing Beach-tags"
   }
  }
 }

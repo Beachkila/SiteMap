@@ -109,6 +109,9 @@
   },
   "neggal": {
    "note": "Free downloadable negatives"
+  },
+  "bp-nmap-subway": {
+   "note": "Data and network traffic displayed as public infrastructure."
   }
  }
 }

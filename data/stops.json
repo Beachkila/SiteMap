@@ -184,6 +184,9 @@
   },
   "NET": {
    "note": "Create custom Cyanotypes with all the tools and resources needed"
+  },
+  "netpage": {
+   "note": "Tools of the cyanotype network."
   }
  }
 }

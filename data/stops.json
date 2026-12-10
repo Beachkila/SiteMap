@@ -31,6 +31,9 @@
   },
   "atlas": {
    "note": "A LillyGo TDeck handheld terminal linked to the black box."
+  },
+  "bang": {
+   "note": "Your File system as a navigable universe."
   }
  }
 }

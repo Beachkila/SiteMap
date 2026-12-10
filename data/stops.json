@@ -130,6 +130,9 @@
   },
   "templates": {
    "note": "Downloadable template for home printing Beach-tags"
+  },
+  "board": {
+   "note": "Overview of Studio Wetware's projects"
   }
  }
 }

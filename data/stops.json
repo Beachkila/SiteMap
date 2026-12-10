@@ -85,6 +85,9 @@
   },
   "githoods": {
    "note": "Github's creators and projects viewed as a map of territories and buildings."
+  },
+  "IDLA": {
+   "note": "Grocery store arcade simulator"
   }
  }
 }

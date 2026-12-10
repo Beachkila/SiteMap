@@ -37,6 +37,9 @@
   },
   "BSG": {
    "note": "Custom Grading for collectibles. Printable at home."
+  },
+  "bp-beelab": {
+   "note": "Object Detection and Segmentation training on bee wings. ( Private work)"
   }
  }
 }

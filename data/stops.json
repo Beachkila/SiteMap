@@ -55,6 +55,9 @@
   },
   "bp-coolpix-ir": {
    "note": "Custom jpg IR conversion software."
+  },
+  "process": {
+   "note": "Step by step walkthrough of the Cyanotype process."
   }
  }
 }

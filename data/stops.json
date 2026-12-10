@@ -88,6 +88,9 @@
   },
   "IDLA": {
    "note": "Grocery store arcade simulator"
+  },
+  "bp-ink-drawer": {
+   "note": "(WIP) direct drawing to an E-ink diplay"
   }
  }
 }

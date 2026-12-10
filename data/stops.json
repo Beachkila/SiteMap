@@ -148,6 +148,9 @@
   },
   "bp-snake-lcd-pi": {
    "note": "Pi stack prototype for Pi-Maker POC"
+  },
+  "solat": {
+   "note": "How to use the digital negative maker"
   }
  }
 }

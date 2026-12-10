@@ -52,6 +52,9 @@
   },
   "cmyk": {
    "note": "CMYK separation for Solarfast UV applications"
+  },
+  "bp-coolpix-ir": {
+   "note": "Custom jpg IR conversion software."
   }
  }
 }

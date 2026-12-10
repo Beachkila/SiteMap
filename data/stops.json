@@ -28,6 +28,9 @@
   },
   "potholes": {
    "note": "(ENTRY CLOSED)"
+  },
+  "atlas": {
+   "note": "A LillyGo TDeck handheld terminal linked to the black box."
   }
  }
 }

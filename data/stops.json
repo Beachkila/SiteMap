@@ -121,6 +121,9 @@
   },
   "picam": {
    "note": "Infrared camera"
+  },
+  "pimaker": {
+   "note": "custom Pi stack building utility"
   }
  }
 }

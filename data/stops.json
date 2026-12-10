@@ -124,6 +124,9 @@
   },
   "pimaker": {
    "note": "custom Pi stack building utility"
+  },
+  "planes": {
+   "note": "ADSB flight tracking overlay on live webcam"
   }
  }
 }

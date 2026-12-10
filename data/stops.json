@@ -145,6 +145,9 @@
   },
   "seepos": {
    "note": "The finished product, the positive image."
+  },
+  "bp-snake-lcd-pi": {
+   "note": "Pi stack prototype for Pi-Maker POC"
   }
  }
 }

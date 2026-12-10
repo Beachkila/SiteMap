@@ -133,6 +133,9 @@
   },
   "board": {
    "note": "Overview of Studio Wetware's projects"
+  },
+  "bp-redditprofiler": {
+   "note": "(WIP)"
   }
  }
 }

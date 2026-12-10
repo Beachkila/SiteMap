@@ -118,6 +118,9 @@
   },
   "pender": {
    "note": "FAOS pen plotting software"
+  },
+  "picam": {
+   "note": "Infrared camera"
   }
  }
 }

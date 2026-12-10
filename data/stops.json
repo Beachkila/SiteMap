@@ -46,6 +46,9 @@
   },
   "bucke": {
    "note": "Converting musical theory across numerically-similar concepts."
+  },
+  "n_cmyk": {
+   "note": "CMYK Separation tool."
   }
  }
 }
